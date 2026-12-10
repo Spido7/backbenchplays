@@ -4,24 +4,27 @@ export const ZONES = {
     code: "ZONE 01",
     name: "Last Bench",
     subtitle: "8 Classroom & Notebook Games",
-    atmosphere: "Teak wood desks, ink stains, and whispered scorecards.",
-    accent: "#f59e0b"
+    atmosphere: "Ruled rough-copy pages, blue ballpoint doodles, and whispered scorecards.",
+    accent: "#fde047",
+    ink: "#1b4298"
   },
   ground: {
     id: "ground",
     code: "ZONE 02",
     name: "School Ground",
     subtitle: "6 Recess & Maidan Games",
-    atmosphere: "Sun-baked terracotta dust, lime boundary lines, and recess sprints.",
-    accent: "#22c55e"
+    atmosphere: "Brown kraft cover sheets, chalk boundary lines, and recess sprints.",
+    accent: "#bbf7d0",
+    ink: "#15803d"
   },
   gully: {
     id: "gully",
     code: "ZONE 03",
     name: "Evening Gully",
     subtitle: "5 Mohalla & Streetlamp Games",
-    atmosphere: "Dusk streetlights, chalk circles, and post-homework street duels.",
-    accent: "#38bdf8"
+    atmosphere: "Graph-copy grids, streetlamp circles, and post-homework street duels.",
+    accent: "#bfdbfe",
+    ink: "#1d4ed8"
   }
 };
 
