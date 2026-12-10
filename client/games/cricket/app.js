@@ -202,3 +202,4 @@ function exitToMenu() {
   $("game-screen").classList.add("hidden");
   $("menu-screen").classList.remove("hidden");
 }
+

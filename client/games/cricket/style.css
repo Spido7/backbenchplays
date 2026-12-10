@@ -92,3 +92,4 @@ h1 { font-size: 1.7rem; margin-bottom: 6px; }
 .seo-content li { margin-bottom: 6px; }
 
 @media (max-width: 560px) { .mode-grid { grid-template-columns: 1fr; } }
+
