@@ -2,14 +2,17 @@ import { CricketEngine } from "../../shared/CricketEngine.js";
 import { getHandSVG } from "./handAssets.js";
 import { showRulesModal, isRulesModalOpen } from "../../shared/rulesModal.js";
 import { getProfile, recordWin } from "../../shared/profile.js";
+import { openLeaderboardModal } from "../../shared/leaderboardModal.js";
 
 const $ = (id) => document.getElementById(id);
 
 const params = new URLSearchParams(location.search);
 let selectedVariant = params.get("mode") === "book" ? "book" : "hand";
+let selectedQueueMode = "ranked"; // "ranked" | "unranked"
 let playMode = null; // "bot" | "local" | "online"
 let engine = null;
 let ws = null;
+let queueWs = null;
 let myPlayerIndex = 0;
 let localTurnP = 0;
 let currentState = null;
@@ -17,30 +20,92 @@ let winBannerShown = false;
 let lastBannerBatter = null;
 let roleSplashTimeout = null;
 
-// Sync format pills from URL (?mode=book)
-document.querySelectorAll(".pill").forEach((btn) => {
+// Leaderboard button
+$("btn-cricket-lb")?.addEventListener("click", () => openLeaderboardModal("weekly"));
+
+// Sync format pills
+document.querySelectorAll(".pill[data-variant]").forEach((btn) => {
   btn.classList.toggle("active", btn.dataset.variant === selectedVariant);
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".pill[data-variant]").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     selectedVariant = btn.dataset.variant;
   });
 });
 
-// Auto-fill & prompt if redirected from Campus Map Quick Join (?room=ABCD)
+// Ranked vs Unranked toggle
+document.querySelectorAll(".pill[data-queue-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pill[data-queue-mode]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedQueueMode = btn.dataset.queueMode;
+    $("btn-play-online").textContent =
+      selectedQueueMode === "ranked" ? "Play Online — Ranked" : "Play Online — Unranked";
+  });
+});
+
+// Auto-fill if redirected from Campus Map Quick Join (?room=ABCD)
 const prefillRoom = params.get("room")?.trim().toUpperCase();
 if (prefillRoom && prefillRoom.length === 4) {
   $("input-room-code").value = prefillRoom;
-  promptRulesThenStart("online", () => connectOnline(prefillRoom));
+  promptRulesThenStart("online", () => connectOnline(prefillRoom, "friend"));
 }
 
-// --- Mode Launchers ---
+// --- Play Online Matchmaking (Ranked / Unranked) ---
+$("btn-play-online").addEventListener("click", () => {
+  promptRulesThenStart("online", () => startMatchmaking(selectedQueueMode));
+});
+
+$("btn-cancel-queue").addEventListener("click", cancelMatchmaking);
+
+function startMatchmaking(queueMode) {
+  cancelMatchmaking();
+  const profile = getProfile();
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const qs = new URLSearchParams({
+    mode: queueMode,
+    variant: selectedVariant,
+    playerId: profile.playerId,
+    name: profile.name,
+    avatar: String(profile.avatar || 0)
+  });
+
+  $("btn-play-online").disabled = true;
+  $("queue-status").classList.remove("hidden");
+  $("queue-status-text").textContent = `Searching for ${queueMode === "ranked" ? "Ranked" : "Unranked"} opponent...`;
+
+  queueWs = new WebSocket(`${proto}://${location.host}/ws/matchmake?${qs}`);
+
+  queueWs.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === "MATCH_FOUND") {
+      cancelMatchmaking();
+      connectOnline(msg.roomCode, msg.mode);
+    }
+  };
+
+  queueWs.onclose = () => {
+    $("btn-play-online").disabled = false;
+    $("queue-status").classList.add("hidden");
+  };
+}
+
+function cancelMatchmaking() {
+  if (queueWs) {
+    try { queueWs.close(); } catch {}
+    queueWs = null;
+  }
+  $("btn-play-online").disabled = false;
+  $("queue-status").classList.add("hidden");
+}
+
+// --- Offline & Friend Room Launchers ---
 $("btn-bot").addEventListener("click", () => promptRulesThenStart("bot", () => startOffline("bot")));
 $("btn-local").addEventListener("click", () => promptRulesThenStart("local", () => startOffline("local")));
 
 $("btn-create-room").addEventListener("click", () => {
   const code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
-  promptRulesThenStart("online", () => connectOnline(code));
+  promptRulesThenStart("online", () => connectOnline(code, "friend"));
 });
 
 $("btn-join-room").addEventListener("click", () => {
@@ -51,7 +116,7 @@ $("btn-join-room").addEventListener("click", () => {
     return;
   }
   err.textContent = "";
-  promptRulesThenStart("online", () => connectOnline(code));
+  promptRulesThenStart("online", () => connectOnline(code, "friend"));
 });
 
 $("btn-rules")?.addEventListener("click", () => {
@@ -69,6 +134,7 @@ $("btn-overlay-close").addEventListener("click", hideWinBanner);
 $("role-splash").addEventListener("click", hideRoleSplash);
 
 function startOffline(mode) {
+  cancelMatchmaking();
   playMode = mode;
   myPlayerIndex = 0;
   localTurnP = 0;
@@ -87,19 +153,29 @@ function startOffline(mode) {
   render(engine.getPublicState(), 2);
 }
 
-function connectOnline(roomCode) {
+function connectOnline(roomCode, matchType = "friend") {
+  cancelMatchmaking();
   playMode = "online";
+  const profile = getProfile();
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  ws = new WebSocket(`${proto}://${location.host}/ws/cricket/${roomCode}`);
+  const qs = new URLSearchParams({
+    matchType,
+    playerId: profile.playerId,
+    name: profile.name,
+    avatar: String(profile.avatar || 0)
+  });
+
+  ws = new WebSocket(`${proto}://${location.host}/ws/cricket/${roomCode}?${qs}`);
 
   ws.onopen = () => {
     const badge = $("room-badge");
-    badge.textContent = `ROOM: ${roomCode} (Copy)`;
+    const labelPrefix = matchType === "ranked" ? "RANKED" : matchType === "unranked" ? "UNRANKED" : "ROOM";
+    badge.textContent = `${labelPrefix}: ${roomCode} (Copy)`;
     badge.classList.add("copyable");
     badge.onclick = () => {
       navigator.clipboard?.writeText(roomCode);
       badge.textContent = `COPIED: ${roomCode}`;
-      setTimeout(() => { badge.textContent = `ROOM: ${roomCode} (Copy)`; }, 1500);
+      setTimeout(() => { badge.textContent = `${labelPrefix}: ${roomCode} (Copy)`; }, 1500);
     };
     showGameScreen();
   };
@@ -265,6 +341,7 @@ function showGameScreen() {
 }
 
 function exitToMenu() {
+  cancelMatchmaking();
   if (ws) { ws.close(); ws = null; }
   playMode = null;
   hideRoleSplash();

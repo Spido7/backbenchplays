@@ -55,17 +55,17 @@
       BackbenchPlays<span class="tld">.in</span>
     </a>
     <div class="topbar-right">
-      <span class="zone-pill">ZONE 01 • LAST BENCH</span>
-      <a href="/" class="nav-chip">Campus Map</a>
+      <button id="btn-cricket-lb" class="nav-chip" type="button">Leaderboard</button>
+      <a href="/#bench" class="nav-chip">Last Bench</a>
     </div>
   </header>
 
   <main class="container narrow">
     <!-- LOBBY -->
     <section id="menu-screen" class="card">
-      <div class="lobby-kicker">LAST BENCH • CLASSROOM GAMES</div>
+      <div class="lobby-kicker">ZONE 01 • LAST BENCH</div>
       <h1>Hand &amp; Book Cricket</h1>
-      <p class="subtitle">Pick your format, then play solo against the bot, share one keyboard, or open a 4-letter room.</p>
+      <p class="subtitle">Queue online in Ranked or Unranked, play solo vs Bot, or open a private friend room.</p>
 
       <div class="toggle-row">
         <label>Format</label>
@@ -73,15 +73,31 @@
         <button class="pill" data-variant="book" type="button">Book Cricket</button>
       </div>
 
+      <!-- PLAY ONLINE (PUBLIC MATCHMAKING: RANKED / UNRANKED) -->
+      <div style="background:var(--slate-raised); border:1.5px solid var(--border-strong); border-radius:10px; padding:14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:800; color:var(--accent);">PLAY ONLINE (AUTO-MATCH)</span>
+          <div style="display:flex; gap:6px;">
+            <button class="pill active" data-queue-mode="ranked" type="button" style="padding:5px 10px;">Ranked (RP)</button>
+            <button class="pill" data-queue-mode="unranked" type="button" style="padding:5px 10px;">Unranked</button>
+          </div>
+        </div>
+        <button id="btn-play-online" class="btn accent" type="button" style="width:100%;">Play Online — Ranked</button>
+        <div id="queue-status" class="hidden" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:0.76rem; color:var(--accent);">
+          <span id="queue-status-text">Searching for Ranked opponent...</span>
+          <button id="btn-cancel-queue" class="btn-small" type="button">Cancel</button>
+        </div>
+      </div>
+
       <div class="mode-grid">
         <button id="btn-bot" class="btn primary" type="button">Solo vs Bot</button>
         <button id="btn-local" class="btn secondary" type="button">Local 2-Player</button>
       </div>
 
-      <div class="divider"><span>Online 4-Letter Room</span></div>
+      <div class="divider"><span>Private Friend Room</span></div>
 
       <div class="online-box">
-        <button id="btn-create-room" class="btn accent" type="button">Create 4-Letter Room</button>
+        <button id="btn-create-room" class="btn secondary" type="button">Create 4-Letter Room</button>
         <div class="join-row">
           <input id="input-room-code" type="text" maxlength="4" placeholder="ROOM CODE" autocomplete="off" />
           <button id="btn-join-room" class="btn secondary" type="button">Join</button>

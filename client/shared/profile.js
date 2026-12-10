@@ -7,6 +7,11 @@ export const AVATARS = [
   { id: 3, bg: "#38bdf8", hair: "#3f2e21", skin: "#d69c74", glasses: true }
 ];
 
+function makeId() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+  return "bp-" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+}
+
 export function getAvatarSVG(avatarId = 0) {
   const a = AVATARS[avatarId % AVATARS.length] || AVATARS[0];
   return `
@@ -31,9 +36,18 @@ export function getAvatarSVG(avatarId = 0) {
 export function getProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) return { name: "Backbencher", trophies: 0, avatar: 0, ...JSON.parse(raw) };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (!parsed.playerId) {
+        parsed.playerId = makeId();
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(parsed));
+      }
+      return { name: "Backbencher", trophies: 0, avatar: 0, ...parsed };
+    }
   } catch {}
-  return { name: "Backbencher", trophies: 0, avatar: 0 };
+  const fresh = { playerId: makeId(), name: "Backbencher", trophies: 0, avatar: 0 };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(fresh));
+  return fresh;
 }
 
 export function saveProfile(partial) {
@@ -52,4 +66,30 @@ export function getRankTitle(trophies) {
   if (trophies >= 10) return "Recess Champion";
   if (trophies >= 3) return "Bench Striker";
   return "New Admission";
+}
+
+export function connectPresence(onCount) {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  let ws = null;
+  let closed = false;
+
+  const connect = () => {
+    if (closed) return;
+    ws = new WebSocket(`${proto}://${location.host}/ws/presence`);
+    ws.onmessage = (e) => {
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg.type === "ONLINE_COUNT") onCount(msg.online);
+      } catch {}
+    };
+    ws.onclose = () => {
+      if (!closed) setTimeout(connect, 4000);
+    };
+  };
+
+  connect();
+  return () => {
+    closed = true;
+    try { ws?.close(); } catch {}
+  };
 }

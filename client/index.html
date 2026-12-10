@@ -285,8 +285,12 @@
       BackbenchPlays<span class="tld">.in</span>
     </a>
     <div class="topbar-right">
+      <span id="online-pill" class="nav-chip" style="display:inline-flex; align-items:center; gap:6px; cursor:default;">
+        <span style="width:8px; height:8px; border-radius:50%; background:#22c55e; display:inline-block;"></span>
+        <span id="online-count-text">1 ONLINE</span>
+      </span>
+      <button id="btn-open-lb" class="nav-chip" type="button">Leaderboard</button>
       <a href="/games/cricket/" class="nav-chip">Play Cricket</a>
-      <a href="/about/" class="nav-chip">About</a>
     </div>
   </header>
 
@@ -410,7 +414,14 @@
 
   <script type="module">
     import { ZONES, GAMES_CATALOG } from "/shared/gamesCatalog.js";
-    import { getProfile, saveProfile, getRankTitle, getAvatarSVG } from "/shared/profile.js";
+    import { getProfile, saveProfile, getRankTitle, getAvatarSVG, connectPresence } from "/shared/profile.js";
+    import { openLeaderboardModal } from "/shared/leaderboardModal.js";
+
+    connectPresence((count) => {
+      document.getElementById("online-count-text").textContent = `${count} ONLINE`;
+    });
+
+    document.getElementById("btn-open-lb").addEventListener("click", () => openLeaderboardModal("weekly"));
 
     const mapView = document.getElementById("map-view");
     const zoneView = document.getElementById("zone-view");

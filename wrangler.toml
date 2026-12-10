@@ -10,7 +10,14 @@ binding = "ASSETS"
 name = "CRICKET_ROOM"
 class_name = "CricketRoom"
 
+[[durable_objects.bindings]]
+name = "CAMPUS_HUB"
+class_name = "CampusHub"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["CricketRoom"]
 
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["CampusHub"]
