@@ -1,10 +1,11 @@
 import { CricketEngine } from "../../shared/CricketEngine.js";
 import { getHandSVG } from "./handAssets.js";
 import { showRulesModal, isRulesModalOpen } from "../../shared/rulesModal.js";
-import { getProfile, recordWin } from "../../shared/profile.js";
+import { getProfile, recordWin, connectPresence } from "../../shared/profile.js";
 import { openLeaderboardModal } from "../../shared/leaderboardModal.js";
 
 const $ = (id) => document.getElementById(id);
+const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches;
 
 const params = new URLSearchParams(location.search);
 let selectedVariant = params.get("mode") === "book" ? "book" : "hand";
@@ -19,6 +20,23 @@ let currentState = null;
 let winBannerShown = false;
 let lastBannerBatter = null;
 let roleSplashTimeout = null;
+let queueTimerInterval = null;
+let activeRoomCode = null;
+
+// --- Dismiss Initial Game Loading Waiting Screen ---
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => $("game-loader")?.classList.add("hidden"), 250);
+});
+if (document.readyState !== "loading") {
+  setTimeout(() => $("game-loader")?.classList.add("hidden"), 250);
+}
+
+// --- Live Online Count (Shown inside game lobby & waiting screen before matchmaking) ---
+connectPresence((count) => {
+  const label = `${count} ONLINE`;
+  if ($("lobby-online-count")) $("lobby-online-count").textContent = label;
+  if ($("wait-online-count")) $("wait-online-count").textContent = `${count} ONLINE NOW`;
+});
 
 // Leaderboard button
 $("btn-cricket-lb")?.addEventListener("click", () => openLeaderboardModal("weekly"));
@@ -51,12 +69,79 @@ if (prefillRoom && prefillRoom.length === 4) {
   promptRulesThenStart("online", () => connectOnline(prefillRoom, "friend"));
 }
 
+// --- Waiting Screen Controller ---
+function showWaitingScreen({ tag, title, sub, roomCode = null, showTimer = false }) {
+  clearInterval(queueTimerInterval);
+  $("wait-mode-tag").textContent = tag;
+  $("wait-screen-title").textContent = title;
+  $("wait-screen-sub").textContent = sub;
+
+  const roomPanel = $("wait-room-panel");
+  if (roomCode) {
+    activeRoomCode = roomCode;
+    $("wait-room-code").textContent = roomCode;
+    roomPanel.classList.remove("hidden");
+  } else {
+    activeRoomCode = null;
+    roomPanel.classList.add("hidden");
+  }
+
+  if (showTimer) {
+    const startMs = Date.now();
+    queueTimerInterval = setInterval(() => {
+      const secs = Math.floor((Date.now() - startMs) / 1000);
+      const mins = String(Math.floor(secs / 60)).padStart(2, "0");
+      const rem = String(secs % 60).padStart(2, "0");
+      $("wait-screen-sub").textContent = `${sub} (${mins}:${rem})`;
+    }, 1000);
+  }
+
+  $("waiting-screen").classList.remove("hidden");
+}
+
+function hideWaitingScreen() {
+  clearInterval(queueTimerInterval);
+  $("waiting-screen").classList.add("hidden");
+}
+
+$("btn-wait-cancel").addEventListener("click", () => {
+  hideWaitingScreen();
+  if (queueWs) {
+    cancelMatchmaking();
+  } else if (ws) {
+    exitToMenu();
+  }
+});
+
+$("btn-wait-copy").addEventListener("click", () => {
+  if (!activeRoomCode) return;
+  navigator.clipboard?.writeText(activeRoomCode);
+  $("btn-wait-copy").textContent = "Copied!";
+  setTimeout(() => { $("btn-wait-copy").textContent = "Copy Code"; }, 1400);
+});
+
+$("btn-wait-share").addEventListener("click", async () => {
+  if (!activeRoomCode) return;
+  const shareUrl = `${location.origin}/games/cricket/?room=${activeRoomCode}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Play Cricket on BackbenchPlays",
+        text: `Join my Cricket room on BackbenchPlays! Room Code: ${activeRoomCode}`,
+        url: shareUrl
+      });
+      return;
+    } catch {}
+  }
+  navigator.clipboard?.writeText(shareUrl);
+  $("btn-wait-share").textContent = "Link Copied!";
+  setTimeout(() => { $("btn-wait-share").textContent = "Share Invite"; }, 1400);
+});
+
 // --- Play Online Matchmaking (Ranked / Unranked) ---
 $("btn-play-online").addEventListener("click", () => {
   promptRulesThenStart("online", () => startMatchmaking(selectedQueueMode));
 });
-
-$("btn-cancel-queue").addEventListener("click", cancelMatchmaking);
 
 function startMatchmaking(queueMode) {
   cancelMatchmaking();
@@ -70,9 +155,13 @@ function startMatchmaking(queueMode) {
     avatar: String(profile.avatar || 0)
   });
 
-  $("btn-play-online").disabled = true;
-  $("queue-status").classList.remove("hidden");
-  $("queue-status-text").textContent = `Searching for ${queueMode === "ranked" ? "Ranked" : "Unranked"} opponent...`;
+  const modeLabel = queueMode === "ranked" ? "RANKED" : "UNRANKED";
+  showWaitingScreen({
+    tag: `${modeLabel} • ${selectedVariant.toUpperCase()} CRICKET`,
+    title: "Finding Opponent...",
+    sub: `Searching ${queueMode} queue`,
+    showTimer: true
+  });
 
   queueWs = new WebSocket(`${proto}://${location.host}/ws/matchmake?${qs}`);
 
@@ -80,13 +169,19 @@ function startMatchmaking(queueMode) {
     const msg = JSON.parse(e.data);
     if (msg.type === "MATCH_FOUND") {
       cancelMatchmaking();
+      showWaitingScreen({
+        tag: `${modeLabel} MATCH FOUND`,
+        title: `vs ${msg.opponent || "Rival"}`,
+        sub: "Joining match room..."
+      });
       connectOnline(msg.roomCode, msg.mode);
     }
   };
 
-  queueWs.onclose = () => {
-    $("btn-play-online").disabled = false;
-    $("queue-status").classList.add("hidden");
+  queueWs.onerror = () => {
+    cancelMatchmaking();
+    hideWaitingScreen();
+    $("lobby-error").textContent = "Matchmaking connection failed. Try again.";
   };
 }
 
@@ -95,8 +190,6 @@ function cancelMatchmaking() {
     try { queueWs.close(); } catch {}
     queueWs = null;
   }
-  $("btn-play-online").disabled = false;
-  $("queue-status").classList.add("hidden");
 }
 
 // --- Offline & Friend Room Launchers ---
@@ -135,6 +228,7 @@ $("role-splash").addEventListener("click", hideRoleSplash);
 
 function startOffline(mode) {
   cancelMatchmaking();
+  hideWaitingScreen();
   playMode = mode;
   myPlayerIndex = 0;
   localTurnP = 0;
@@ -165,6 +259,13 @@ function connectOnline(roomCode, matchType = "friend") {
     avatar: String(profile.avatar || 0)
   });
 
+  showWaitingScreen({
+    tag: matchType === "friend" ? "PRIVATE ROOM" : `${matchType.toUpperCase()} ROOM`,
+    title: "Connecting to Bench...",
+    sub: "Syncing live match room",
+    roomCode: matchType === "friend" ? roomCode : null
+  });
+
   ws = new WebSocket(`${proto}://${location.host}/ws/cricket/${roomCode}?${qs}`);
 
   ws.onopen = () => {
@@ -188,10 +289,23 @@ function connectOnline(roomCode, matchType = "friend") {
         ws.send(JSON.stringify({ type: "RESET", variant: selectedVariant, wickets: 1 }));
       }
     }
-    if (msg.state) render(msg.state, msg.connected);
+    if (msg.state) {
+      if (msg.connected < 2) {
+        showWaitingScreen({
+          tag: matchType === "friend" ? "WAITING FOR FRIEND" : "WAITING FOR OPPONENT",
+          title: "Waiting for Player 2...",
+          sub: "Match starts automatically when both players connect",
+          roomCode: matchType === "friend" ? roomCode : null
+        });
+      } else {
+        hideWaitingScreen();
+      }
+      render(msg.state, msg.connected);
+    }
   };
 
   ws.onclose = () => {
+    hideWaitingScreen();
     if (playMode === "online") {
       $("lobby-error").textContent = "Disconnected from room.";
       exitToMenu();
@@ -315,10 +429,13 @@ function render(state, connected = 2) {
   $("gameover-controls").classList.toggle("hidden", state.phase !== "GAMEOVER");
 
   if (state.variant === "hand") {
-    $("turn-hint").textContent =
-      playMode === "local"
-        ? `P1: 1–6  |  P2: U I O J K L  (Tap turn: Player ${localTurnP + 1})`
-        : `You are ${myPlayerIndex === state.batter ? "BATTING" : "BOWLING"} — pick 1 to 6`;
+    if (playMode === "local") {
+      $("turn-hint").textContent = isTouchDevice()
+        ? `Tap number for Player ${localTurnP + 1}`
+        : `P1: 1–6  |  P2: U I O J K L  (Tap turn: Player ${localTurnP + 1})`;
+    } else {
+      $("turn-hint").textContent = `You are ${myPlayerIndex === state.batter ? "BATTING" : "BOWLING"} — tap 1 to 6`;
+    }
   } else {
     $("book-page-display").textContent = state.lastEvent.pageNumber ? `Page ${state.lastEvent.pageNumber}` : "Ready to Flip";
     const isMyBat = playMode === "local" || (playMode === "bot" && state.batter === 0) || (playMode === "online" && myPlayerIndex === state.batter);
@@ -342,6 +459,7 @@ function showGameScreen() {
 
 function exitToMenu() {
   cancelMatchmaking();
+  hideWaitingScreen();
   if (ws) { ws.close(); ws = null; }
   playMode = null;
   hideRoleSplash();
@@ -504,7 +622,7 @@ function getCricketRulesConfig(variant, mode) {
       "Same number = OUT. Different numbers = the batter scores their pick.",
       "Chase the 1st innings score + 1 to win the match."
     ],
-    controlsText: mode === "local" ? "Player 1 uses keys 1–6. Player 2 uses U, I, O, J, K, L." : "Tap 1–6 (or press keys 1–6) to lock in."
+    controlsText: mode === "local" ? "Player 1 uses keys 1–6. Player 2 uses U, I, O, J, K, L (or tap turns)." : "Tap 1–6 on screen to lock in."
   };
 }
 

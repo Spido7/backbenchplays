@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hand Cricket &amp; Book Cricket Online (Zone 01: Last Bench) | BackbenchPlays.in</title>
   <meta name="description" content="Play Indian Hand Cricket (Odd-Eve) and Book Cricket in Zone 01: Last Bench. Solo vs Bot, Local 2-Player, or 4-letter Online Room." />
   <meta name="robots" content="index, follow" />
@@ -49,6 +49,43 @@
   </script>
 </head>
 <body data-zone="bench">
+  <!-- INITIAL GAME LOADING WAITING SCREEN -->
+  <div id="game-loader" class="wait-overlay" role="status" aria-live="polite">
+    <div class="wait-card">
+      <div class="wait-spinner" aria-hidden="true"></div>
+      <span class="wait-tag">ZONE 01 • LAST BENCH</span>
+      <h2 class="wait-title">Setting Up the Pitch...</h2>
+      <p class="wait-sub">Loading Hand Cricket &amp; Book Cricket arena</p>
+    </div>
+  </div>
+
+  <!-- MATCHMAKING / ROOM WAITING SCREEN -->
+  <div id="waiting-screen" class="wait-overlay hidden" role="dialog" aria-live="polite">
+    <div class="wait-card">
+      <div class="wait-spinner" aria-hidden="true"></div>
+      <span id="wait-mode-tag" class="wait-tag">MATCHMAKING</span>
+      <h2 id="wait-screen-title" class="wait-title">Finding Opponent...</h2>
+      <p id="wait-screen-sub" class="wait-sub">Searching for an online player...</p>
+
+      <div id="wait-online-pill" class="online-badge" style="margin:2px 0;">
+        <span class="online-dot"></span>
+        <span id="wait-online-count">1 ONLINE NOW</span>
+      </div>
+
+      <!-- Shown when waiting inside a 4-letter friend room -->
+      <div id="wait-room-panel" class="wait-room-box hidden">
+        <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--muted); font-weight:800;">SHARE THIS 4-LETTER ROOM CODE</div>
+        <div id="wait-room-code" class="wait-room-code">ABCD</div>
+        <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+          <button id="btn-wait-copy" class="btn-small" type="button">Copy Code</button>
+          <button id="btn-wait-share" class="btn-small" type="button">Share Invite</button>
+        </div>
+      </div>
+
+      <button id="btn-wait-cancel" class="btn secondary" type="button" style="width:100%; margin-top:6px;">Cancel</button>
+    </div>
+  </div>
+
   <header class="topbar">
     <a href="/" class="brand">
       <span class="brand-mark">BP</span>
@@ -73,20 +110,22 @@
         <button class="pill" data-variant="book" type="button">Book Cricket</button>
       </div>
 
-      <!-- PLAY ONLINE (PUBLIC MATCHMAKING: RANKED / UNRANKED) -->
-      <div style="background:var(--slate-raised); border:1.5px solid var(--border-strong); border-radius:10px; padding:14px; margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:800; color:var(--accent);">PLAY ONLINE (AUTO-MATCH)</span>
+      <!-- PLAY ONLINE (LIVE ONLINE COUNT SHOWN HERE BEFORE MATCHMAKING) -->
+      <div class="online-match-panel">
+        <div class="online-panel-head">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:800; color:var(--accent);">PLAY ONLINE</span>
+            <span class="online-badge">
+              <span class="online-dot"></span>
+              <span id="lobby-online-count">1 ONLINE</span>
+            </span>
+          </div>
           <div style="display:flex; gap:6px;">
-            <button class="pill active" data-queue-mode="ranked" type="button" style="padding:5px 10px;">Ranked (RP)</button>
-            <button class="pill" data-queue-mode="unranked" type="button" style="padding:5px 10px;">Unranked</button>
+            <button class="pill active" data-queue-mode="ranked" type="button">Ranked (RP)</button>
+            <button class="pill" data-queue-mode="unranked" type="button">Unranked</button>
           </div>
         </div>
         <button id="btn-play-online" class="btn accent" type="button" style="width:100%;">Play Online — Ranked</button>
-        <div id="queue-status" class="hidden" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:0.76rem; color:var(--accent);">
-          <span id="queue-status-text">Searching for Ranked opponent...</span>
-          <button id="btn-cancel-queue" class="btn-small" type="button">Cancel</button>
-        </div>
       </div>
 
       <div class="mode-grid">
