@@ -12,6 +12,25 @@ function makeId() {
   return "bp-" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
 }
 
+const NAME_PREFIXES = [
+  "LastBencher",
+  "ChalkMaster",
+  "GullyKing",
+  "RecessStar",
+  "CopyCat",
+  "InkBlot",
+  "PenFlicker",
+  "BenchBoss",
+  "TiffinAce",
+  "ChunaHit"
+];
+
+function makeUniqueUsername() {
+  const prefix = NAME_PREFIXES[Math.floor(Math.random() * NAME_PREFIXES.length)];
+  const tag = Math.floor(1000 + Math.random() * 9000);
+  return `${prefix}#${tag}`;
+}
+
 export function getAvatarSVG(avatarId = 0) {
   const a = AVATARS[avatarId % AVATARS.length] || AVATARS[0];
   return `
@@ -38,14 +57,27 @@ export function getProfile() {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      let dirty = false;
       if (!parsed.playerId) {
         parsed.playerId = makeId();
+        dirty = true;
+      }
+      if (!parsed.name || parsed.name === "Backbencher") {
+        parsed.name = makeUniqueUsername();
+        dirty = true;
+      }
+      if (dirty) {
         localStorage.setItem(PROFILE_KEY, JSON.stringify(parsed));
       }
-      return { name: "Backbencher", trophies: 0, avatar: 0, ...parsed };
+      return { trophies: 0, avatar: 0, ...parsed };
     }
   } catch {}
-  const fresh = { playerId: makeId(), name: "Backbencher", trophies: 0, avatar: 0 };
+  const fresh = {
+    playerId: makeId(),
+    name: makeUniqueUsername(),
+    trophies: 0,
+    avatar: Math.floor(Math.random() * AVATARS.length)
+  };
   try {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(fresh));
   } catch {}

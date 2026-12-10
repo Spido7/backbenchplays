@@ -267,8 +267,20 @@ function connectOnline(roomCode, matchType = "friend") {
   });
 
   ws = new WebSocket(`${proto}://${location.host}/ws/cricket/${roomCode}?${qs}`);
+  let hbTimer = null;
+  let reconnectTimer = null;
+
+  const stopTimers = () => {
+    if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  };
 
   ws.onopen = () => {
+    stopTimers();
+    hbTimer = setInterval(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send("PING");
+    }, 25000);
+
     const badge = $("room-badge");
     const labelPrefix = matchType === "ranked" ? "RANKED" : matchType === "unranked" ? "UNRANKED" : "ROOM";
     badge.textContent = `${labelPrefix}: ${roomCode} (Copy)`;
@@ -282,6 +294,7 @@ function connectOnline(roomCode, matchType = "friend") {
   };
 
   ws.onmessage = (e) => {
+    if (e.data === "PONG") return;
     const msg = JSON.parse(e.data);
     if (msg.type === "INIT") {
       myPlayerIndex = msg.playerIndex;
@@ -304,13 +317,31 @@ function connectOnline(roomCode, matchType = "friend") {
     }
   };
 
-  ws.onclose = () => {
-    hideWaitingScreen();
-    if (playMode === "online") {
-      $("lobby-error").textContent = "Disconnected from room.";
-      exitToMenu();
+  ws.onclose = (ev) => {
+    stopTimers();
+    if (playMode !== "online" || ev.code === 1000) {
+      hideWaitingScreen();
+      return;
+    }
+    showWaitingScreen({
+      tag: "RECONNECTING",
+      title: "Connection Lost...",
+      sub: "Rejoining your match seat automatically",
+      roomCode: matchType === "friend" ? roomCode : null
+    });
+    reconnectTimer = setTimeout(() => {
+      if (playMode === "online") connectToRoom(roomCode, matchType);
+    }, 1500);
+  };
+
+  const handleResume = () => {
+    if (playMode === "online" && document.visibilityState === "visible" && (!ws || ws.readyState > WebSocket.OPEN)) {
+      stopTimers();
+      connectToRoom(roomCode, matchType);
     }
   };
+  document.addEventListener("visibilitychange", handleResume, { once: true });
+  window.addEventListener("online", handleResume, { once: true });
 }
 
 // --- Player Actions ---

@@ -393,16 +393,33 @@ export class CampusHub extends DurableObject {
 export class CricketRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("PING", "PONG"));
     this.engine = new CricketEngine("hand", 1);
     this.matchType = "friend"; // "friend" | "unranked" | "ranked"
     this.reported = false;
+    this.playerSlots = new Map(); // playerId -> playerIndex for seamless reconnect
   }
 
   async fetch(request) {
     const url = new URL(request.url);
     const sockets = this.ctx.getWebSockets();
-    if (sockets.length >= 2) {
-      return new Response("Room is full (2/2 players)", { status: 403 });
+    const playerId = (url.searchParams.get("playerId") || "").slice(0, 40);
+
+    let playerIndex = null;
+    if (playerId && this.playerSlots.has(playerId)) {
+      playerIndex = this.playerSlots.get(playerId);
+      for (const s of sockets) {
+        if (s.deserializeAttachment()?.playerIndex === playerIndex) {
+          try { s.close(1000, "Reconnected"); } catch {}
+        }
+      }
+    } else {
+      if (sockets.length >= 2) {
+        return new Response("Room is full (2/2 players)", { status: 403 });
+      }
+      const takenSlots = new Set(sockets.map((s) => s.deserializeAttachment()?.playerIndex));
+      playerIndex = takenSlots.has(0) ? 1 : 0;
+      if (playerId) this.playerSlots.set(playerId, playerIndex);
     }
 
     const reqMatchType = url.searchParams.get("matchType");
@@ -413,10 +430,6 @@ export class CricketRoom extends DurableObject {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
 
-    const takenSlots = new Set(sockets.map((s) => s.deserializeAttachment()?.playerIndex));
-    const playerIndex = takenSlots.has(0) ? 1 : 0;
-
-    const playerId = (url.searchParams.get("playerId") || "").slice(0, 40);
     const name = (url.searchParams.get("name") || `Player ${playerIndex + 1}`).slice(0, 18);
     const avatar = Number(url.searchParams.get("avatar")) || 0;
 
