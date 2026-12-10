@@ -3,478 +3,667 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BackbenchPlays.in — Recess &amp; Mohalla Notebook Arcade</title>
-  <meta name="description" content="Pick your zone on the hand-drawn Recess & Mohalla campus map—Last Bench, School Ground, or Evening Gully—and play 19 Indian schoolyard multiplayer games." />
+  <title>BackbenchPlays.in — Recess &amp; Mohalla Rough-Copy Arcade</title>
+  <meta name="description" content="Open the rough-copy notebook and pick your zone—Last Bench, School Ground, or Evening Gully—to play 19 Indian schoolyard multiplayer games." />
   <meta name="robots" content="index, follow" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta name="theme-color" content="#f2eadc" />
+  <meta name="theme-color" content="#cbb99d" />
   <link rel="stylesheet" href="/shared/theme.css" />
   <style>
-    /* Notebook Spread Header */
-    .campus-header {
+    /* OPEN SPIRAL NOTEBOOK SPREAD (Replaces generic SaaS navbar + card grid) */
+    .notebook-book {
+      position: relative;
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 20px;
-      align-items: end;
-    }
-    .kicker {
-      font-family: var(--font-script);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--red-ink);
-      display: inline-block;
-      transform: rotate(-1.5deg);
-      margin-bottom: 2px;
-    }
-    .campus-header h1 {
-      font-size: clamp(2rem, 5vw, 2.9rem);
-      font-weight: 700;
-      line-height: 1.05;
-      margin-bottom: 8px;
-      color: var(--ink);
-    }
-    .campus-header p {
-      color: var(--ink-muted);
-      max-width: 540px;
-      font-size: 0.96rem;
+      grid-template-columns: 1fr 26px 1.15fr;
+      border: 2.5px solid var(--ink);
+      border-radius: 6px 14px 14px 6px;
+      box-shadow:
+        6px 6px 0 rgba(35, 32, 28, 0.85),
+        12px 14px 28px rgba(35, 32, 28, 0.25);
+      overflow: visible;
     }
 
-    /* Sticky Note Campus ID + Ruled Slip Quick Join */
-    .hub-controls {
+    /* Protruding Right-Edge Index Bookmark Tabs */
+    .edge-tabs {
+      position: absolute;
+      right: -34px;
+      top: 38px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      width: 290px;
-      max-width: 100%;
+      z-index: 5;
     }
-    .id-card {
+    .edge-tab {
+      writing-mode: vertical-rl;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 6px;
+      border: 2px solid var(--ink);
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+      background: var(--tab-bg, var(--sticky-yellow));
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.1s ease;
+    }
+    .edge-tab:hover { transform: translateX(3px); }
+
+    /* Left & Right Notebook Pages */
+    .nb-page {
+      position: relative;
+      padding: 22px 24px 28px 64px;
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .nb-page.left-page {
+      border-radius: 4px 0 0 4px;
+    }
+    .nb-page.right-page {
+      border-radius: 0 12px 12px 0;
+      padding-left: 56px;
+    }
+
+    /* Double Red Margin Line on Every Page */
+    .nb-page::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 44px;
+      width: 4px;
+      border-left: 1.5px solid rgba(201, 42, 42, 0.45);
+      border-right: 1px solid rgba(201, 42, 42, 0.28);
+      pointer-events: none;
+    }
+
+    /* Center Wire-Spiral Spine */
+    .nb-spine {
+      background: linear-gradient(90deg, #dfd4be 0%, #bfb299 50%, #dfd4be 100%);
+      border-left: 1.5px solid rgba(35, 32, 28, 0.35);
+      border-right: 1.5px solid rgba(35, 32, 28, 0.35);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 16px,
+        #23201c 16px,
+        #57534e 20px,
+        #23201c 23px,
+        transparent 23px,
+        transparent 44px
+      );
+    }
+
+    /* Top-Right Date/Page Corner Box */
+    .page-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--red-ink);
+      font-weight: 700;
+    }
+    .date-box {
+      border: 1.5px solid var(--red-ink);
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.55);
+      transform: rotate(0.8deg);
+    }
+
+    /* Handwritten Title Block */
+    .brand-scribble {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: var(--font-script);
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+    .brand-stamp {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border: 2px solid var(--red-ink);
+      color: var(--red-ink);
+      border-radius: 4px;
+      transform: rotate(-3deg);
+    }
+
+    .notebook-h1 {
+      font-size: clamp(2.1rem, 4vw, 2.75rem);
+      line-height: 1.04;
+      margin: 6px 0 8px;
+    }
+    .notebook-lead {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    /* Paperclipped Student Hall Ticket (Campus ID) */
+    .hall-ticket {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 11px 12px;
+      gap: 12px;
+      padding: 13px 14px;
       background: var(--sticky-yellow);
       border: 2px solid var(--ink);
       border-radius: var(--radius-chit);
       box-shadow: 3px 3px 0 var(--ink);
-      transform: rotate(0.8deg);
+      transform: rotate(-1.6deg);
+      margin-top: 6px;
+    }
+    .paperclip-svg {
+      position: absolute;
+      top: -16px;
+      right: 18px;
+      width: 24px;
+      height: 44px;
+      pointer-events: none;
     }
     .id-avatar {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 6px;
       border: 1.5px solid var(--ink);
       overflow: hidden;
       flex-shrink: 0;
     }
     .id-info { flex: 1; min-width: 0; }
-    .id-name { font-family: var(--font-hand); font-weight: 700; font-size: 1.15rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .id-rank { font-family: var(--font-mono); font-size: 0.7rem; color: var(--blue-ink); font-weight: 700; }
+    .id-label {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--red-ink);
+      letter-spacing: 0.06em;
+    }
+    .id-name {
+      font-family: var(--font-hand);
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .id-rank {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--blue-ink);
+      font-weight: 700;
+    }
 
+    /* Taped "Pass the Chit" 4-Letter Room Slip */
+    .chit-slip {
+      position: relative;
+      background: var(--paper-card);
+      border: 1.5px dashed var(--ink);
+      border-radius: 4px;
+      padding: 12px 14px;
+      transform: rotate(1.1deg);
+      box-shadow: 2px 3px 0 rgba(35, 32, 28, 0.22);
+    }
+    .chit-slip::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 24px;
+      width: 68px;
+      height: 16px;
+      background: var(--tape);
+      transform: rotate(-3deg);
+    }
+    .chit-title {
+      font-family: var(--font-script);
+      font-size: 1.3rem;
+      color: var(--blue-ink);
+      margin-bottom: 4px;
+    }
     .quick-join {
       display: flex;
-      gap: 6px;
-      padding: 6px;
-      background: var(--paper-card);
-      border: 2px solid var(--ink);
-      border-radius: var(--radius-chit);
-      box-shadow: 3px 3px 0 var(--ink);
+      gap: 8px;
+      align-items: center;
     }
     .quick-join input {
       flex: 1;
       min-width: 0;
       background: transparent;
       border: none;
-      border-bottom: 2px dashed var(--blue-ink);
-      padding: 6px 8px;
+      border-bottom: 2px solid var(--blue-ink);
+      padding: 6px 4px;
       color: var(--ink);
       font-family: var(--font-mono);
       font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
     }
-    .quick-join input::placeholder { font-size: 0.8rem; color: var(--ink-muted); }
+    .quick-join input::placeholder { font-size: 0.82rem; letter-spacing: 0.06em; color: var(--ink-muted); }
     .quick-join input:focus { outline: none; border-bottom-color: var(--red-ink); }
 
-    /* Hand-Sketched 3-Wing Campus Map Sheet */
-    .map-topbar {
+    /* Left-Page Bottom Action Stamps */
+    .page-actions-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
       flex-wrap: wrap;
-    }
-    .map-legend {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: var(--ink-muted);
-    }
-    .map-legend strong { color: var(--blue-ink); }
-
-    .campus-wings {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+      padding-top: 6px;
     }
 
-    .wing-card {
+    /* RIGHT PAGE: STAGGERED WINDING CAMPUS TRAIL (Not a symmetric 3-column grid!) */
+    .trail-canvas {
       position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px;
-      border-radius: var(--radius-sketch);
+      gap: 14px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .trail-node {
+      position: relative;
+      width: 88%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 15px;
+      background: var(--node-bg, var(--paper-card));
       border: 2px solid var(--ink);
-      background: var(--wing-bg, var(--paper-alt));
-      color: var(--ink);
+      border-radius: var(--radius-sketch);
       text-align: left;
       cursor: pointer;
       box-shadow: 3px 3px 0 var(--ink);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .wing-card:hover {
-      transform: translate(-2px, -2px) rotate(-0.5deg);
+    .trail-node:hover {
+      transform: translate(-2px, -2px) scale(1.01) !important;
       box-shadow: 5px 5px 0 var(--ink);
     }
-    .wing-card:active {
-      transform: translate(1px, 1px);
-      box-shadow: 2px 2px 0 var(--ink);
+    .trail-node:active {
+      transform: translate(1px, 1px) !important;
+      box-shadow: 1px 1px 0 var(--ink);
     }
 
-    /* Pen-and-paper architectural sketch box */
-    .wing-art {
-      width: 100%;
-      height: 112px;
+    /* Organic staggered trail positions & angles */
+    .trail-node.pos-1 { align-self: flex-start; transform: rotate(-1.4deg); --node-bg: #fefce8; }
+    .trail-node.pos-2 { align-self: flex-end;   transform: rotate(1.3deg);  --node-bg: #f0fdf4; }
+    .trail-node.pos-3 { align-self: center;     transform: rotate(-0.9deg); --node-bg: #eff6ff; }
+
+    .node-sketch {
+      width: 74px;
+      height: 68px;
       border-radius: 6px;
-      overflow: hidden;
+      border: 1.5px solid var(--ink);
       background: #fffdf8;
-      border: 1.5px solid var(--ink);
+      overflow: hidden;
+      flex-shrink: 0;
     }
-    .wing-art svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .node-sketch svg { width: 100%; height: 100%; display: block; }
 
-    .wing-code {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border: 1.5px solid var(--wing-ink, var(--blue-ink));
-      color: var(--wing-ink, var(--blue-ink));
-      border-radius: 4px;
-      margin-bottom: 4px;
-    }
-    .wing-title {
-      font-family: var(--font-hand);
-      font-size: 1.6rem;
-      font-weight: 700;
-      line-height: 1.05;
-      margin-bottom: 4px;
-    }
-    .wing-desc {
-      font-size: 0.85rem;
-      color: var(--ink-muted);
-      line-height: 1.38;
-    }
-    .wing-cta {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--red-ink);
-      margin-top: 6px;
-    }
-
-    /* Zone-Exclusive Games View */
-    .zone-view {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      animation: zone-fade-in 0.18s ease-out;
-    }
-
-    @keyframes zone-fade-in {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .zone-nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .zone-switcher {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .zone-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 18px;
-      background: var(--paper-card);
-      border: 2px solid var(--ink);
-      border-left: 7px solid var(--zone-ink, var(--blue-ink));
-      border-radius: var(--radius-sketch);
-      flex-wrap: wrap;
-      box-shadow: 4px 4px 0 var(--ink);
-    }
-    .zone-banner-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .zone-code {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: var(--zone-color, var(--marker-yellow));
-      border: 1.5px solid var(--ink);
-      color: var(--ink);
-    }
-    .zone-banner h2 { font-size: 1.7rem; }
-    .zone-banner p { font-size: 0.88rem; color: var(--ink-muted); margin-top: 2px; }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 14px;
-    }
-
-    .game-card {
-      background: var(--paper-card);
-      border: 2px solid var(--ink);
-      border-radius: var(--radius-sketch);
-      padding: 16px;
-      text-decoration: none;
-      color: var(--ink);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 3px 3px 0 var(--ink);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
-    }
-    .game-card.live:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 5px 5px 0 var(--ink);
-      background: #fffdf7;
-    }
-    .game-card.soon {
-      opacity: 0.68;
-      border-style: dashed;
-      cursor: default;
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .game-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-chit);
-      background: var(--zone-color, var(--marker-yellow));
-      border: 1.5px solid var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink);
-      padding: 7px;
-    }
-    .game-icon svg { width: 100%; height: 100%; }
-
-    /* Rubber Stamp Tag */
-    .status-tag {
+    .node-tag {
       font-family: var(--font-mono);
       font-size: 0.68rem;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      border: 1.5px solid var(--ink-muted);
+      color: var(--red-ink);
+    }
+    .node-title {
+      font-family: var(--font-hand);
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .node-sub {
+      font-size: 0.83rem;
       color: var(--ink-muted);
-      transform: rotate(-2deg);
     }
-    .game-card.live .status-tag {
-      background: var(--marker-green);
-      border-color: var(--green-ink);
-      color: var(--green-ink);
+    .node-go {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue-ink);
+      border: 1.5px solid var(--blue-ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+      transform: rotate(-4deg);
     }
 
-    .game-card h3 { font-size: 1.38rem; margin-bottom: 3px; }
-    .game-card p { font-size: 0.85rem; color: var(--ink-muted); line-height: 1.4; }
+    .trail-arrow {
+      width: 44px;
+      height: 22px;
+      align-self: center;
+      color: var(--blue-ink);
+      margin: -6px 0;
+      pointer-events: none;
+    }
 
-    .card-foot {
+    /* ZONE SYLLABUS VIEW (Inside Right Page when a Zone is Opened) */
+    .zone-syllabus {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: page-flip 0.18s ease-out;
+    }
+    @keyframes page-flip {
+      from { opacity: 0; transform: translateX(8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .zone-top-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 8px;
-      border-top: 1.5px dashed rgba(35, 32, 28, 0.25);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .zone-switcher { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Highlighted Tear-Out Chits for LIVE games */
+    .live-chits-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .live-chit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      background: var(--sticky-yellow);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-chit);
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.1s ease;
+    }
+    .live-chit:nth-child(even) {
+      background: var(--sticky-green);
+      transform: rotate(0.6deg);
+    }
+    .live-chit:nth-child(odd) {
+      transform: rotate(-0.6deg);
+    }
+    .live-chit:hover {
+      transform: translate(-2px, -2px) rotate(0deg);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .live-chit-title {
+      font-family: var(--font-hand);
+      font-size: 1.5rem;
       font-weight: 700;
+      line-height: 1.05;
+    }
+    .live-chit-desc {
+      font-size: 0.84rem;
       color: var(--ink-muted);
     }
-    .game-card.live .play-cta {
-      color: var(--blue-ink);
-      text-decoration: underline;
+    /* Hand-drawn Red Ballpoint Circle around PLAY */
+    .play-oval {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--red-ink);
+      border: 2px solid var(--red-ink);
+      border-radius: 50% 45% 55% 40% / 45% 55% 40% 50%;
+      padding: 6px 12px;
+      white-space: nowrap;
+      transform: rotate(-5deg);
+      background: rgba(255, 255, 255, 0.65);
     }
 
-    @media (max-width: 820px) {
-      .campus-header { grid-template-columns: 1fr; }
-      .hub-controls { width: 100%; }
-      .campus-wings { grid-template-columns: 1fr; gap: 12px; }
-      .wing-card { flex-direction: row; align-items: center; padding: 12px; }
-      .wing-art { width: 92px; height: 84px; flex-shrink: 0; }
-      .wing-title { font-size: 1.38rem; }
+    /* Penciled Ruled-Line Roster for Upcoming Games */
+    .roster-heading {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue-ink);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .penciled-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .penciled-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 7px 4px;
+      border-bottom: 1px dashed rgba(35, 32, 28, 0.28);
+      font-size: 0.9rem;
+    }
+    .penciled-name {
+      font-family: var(--font-hand);
+      font-size: 1.25rem;
+      color: var(--ink);
+    }
+    .penciled-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Notebook Page Turner (Pagination instead of scrolling) */
+    .page-turner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1.5px dashed rgba(35, 32, 28, 0.3);
+    }
+    .page-turner-info {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue-ink);
+    }
+
+    /* MOBILE & TABLET: Folds cleanly into a single continuous torn rough-copy sheet */
+    @media (max-width: 900px) {
+      .notebook-book {
+        grid-template-columns: 1fr;
+        border-radius: 6px 12px 12px 6px;
+      }
+      .nb-spine, .edge-tabs {
+        display: none;
+      }
+      .nb-page {
+        min-height: auto;
+        padding: 18px 16px 22px 46px;
+      }
+      .nb-page::before {
+        left: 32px;
+      }
+      .nb-page.left-page {
+        border-radius: 4px 10px 0 0;
+        border-bottom: 2.5px dashed rgba(35, 32, 28, 0.35);
+      }
+      .nb-page.right-page {
+        border-radius: 0 0 10px 10px;
+        padding-left: 46px;
+      }
+      .trail-node {
+        width: 100%;
+        align-self: stretch !important;
+      }
     }
 
     @media (max-width: 480px) {
-      .zone-switcher { width: 100%; }
-      .zone-switcher .pill { flex: 1; text-align: center; padding: 6px 6px; font-size: 0.7rem; }
-      .games-grid { grid-template-columns: 1fr; }
+      .nb-page { padding: 16px 12px 20px 36px; }
+      .nb-page::before { left: 24px; }
+      .nb-page.right-page { padding-left: 36px; }
+      .node-sketch { width: 62px; height: 58px; }
+      .node-go { padding: 3px 7px; font-size: 0.68rem; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a href="/" id="brand-home" class="brand">
-      <img src="/favicon.svg" alt="BackbenchPlays" class="brand-mark" />
-      BackbenchPlays<span class="tld">.in</span>
-    </a>
-    <div class="topbar-right">
-      <button id="btn-open-lb" class="nav-chip" type="button">Leaderboard</button>
-      <a href="/games/cricket/" class="nav-chip">Play Cricket</a>
+  <main class="desk-stage">
+    <div class="notebook-book">
+      <!-- Right-Edge Protruding Bookmark Tabs (Desktop) -->
+      <aside class="edge-tabs" aria-label="Quick Notebook Tabs">
+        <button class="edge-tab" data-zone-switch="bench" type="button" style="--tab-bg:#fef08a;">Bench</button>
+        <button class="edge-tab" data-zone-switch="ground" type="button" style="--tab-bg:#dcfce7;">Ground</button>
+        <button class="edge-tab" data-zone-switch="gully" type="button" style="--tab-bg:#bfdbfe;">Gully</button>
+        <button class="edge-tab" id="btn-tab-lb" type="button" style="--tab-bg:#fecaca;">Ranks</button>
+      </aside>
+
+      <!-- LEFT PAGE: TITLE, HALL TICKET ID & PASS-THE-CHIT ROOM CODE -->
+      <section class="nb-page left-page ruled-surface">
+        <div>
+          <div class="page-meta-row">
+            <a href="/" id="brand-home" class="brand-scribble">
+              <span class="brand-stamp">BP</span> BackbenchPlays.in
+            </a>
+            <span class="date-box">PG. 01 • 19 GAMES</span>
+          </div>
+
+          <h1 id="hero-title" class="notebook-h1"><span class="marker">Where are we playing today?</span></h1>
+          <p id="hero-sub" class="notebook-lead">
+            Flip to a zone on the opposite page—<strong>Last Bench</strong>, <strong>School Ground</strong>, or <strong>Evening Gully</strong>—or pass a 4-letter room chit to a friend.
+          </p>
+
+          <!-- Paperclipped Student Hall Ticket -->
+          <div class="hall-ticket">
+            <svg class="paperclip-svg" viewBox="0 0 28 52" fill="none" aria-hidden="true">
+              <path d="M18 10 V38 C18 44 8 44 8 38 V12 C8 5 22 5 22 12 V34" stroke="#4b5563" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <div id="id-avatar" class="id-avatar"></div>
+            <div class="id-info">
+              <div class="id-label">STUDENT HALL TICKET</div>
+              <div id="id-name" class="id-name">Backbencher</div>
+              <div id="id-rank" class="id-rank">New Admission • 0 trophies</div>
+            </div>
+            <button id="btn-edit-id" class="btn-small" type="button">Edit</button>
+          </div>
+        </div>
+
+        <!-- Taped "Pass the Chit" Room Code Box -->
+        <div class="chit-slip">
+          <div class="chit-title">Got a friend's 4-letter chit?</div>
+          <form id="quick-join-form" class="quick-join">
+            <input id="quick-room-input" type="text" maxlength="4" placeholder="WRITE CODE" aria-label="4-letter room code" />
+            <button class="btn accent" type="submit" style="min-height:38px; padding:5px 14px; font-size:1rem;">Enter</button>
+          </form>
+        </div>
+
+        <!-- Direct Notebook Stamps -->
+        <div class="page-actions-row">
+          <a href="/games/cricket/" class="btn primary">Play Cricket Live &rarr;</a>
+          <button id="btn-open-lb" class="btn secondary" type="button">Bench Register</button>
+        </div>
+      </section>
+
+      <!-- CENTER SPIRAL WIRE SPINE -->
+      <div class="nb-spine" aria-hidden="true"></div>
+
+      <!-- RIGHT PAGE: WINDING SKETCHED CAMPUS TRAIL OR SELECTED ZONE SYLLABUS -->
+      <section class="nb-page right-page ruled-surface">
+        <div class="page-meta-row">
+          <span id="hero-kicker">CAMPUS SKETCH MAP</span>
+          <span class="date-box" id="right-page-num">TAP A ZONE</span>
+        </div>
+
+        <!-- VIEW 1: STAGGERED HAND-DRAWN CAMPUS TRAIL -->
+        <div id="map-view" class="trail-canvas" aria-label="Interactive 3-Zone Campus Map">
+          <button class="trail-node pos-1" data-zone-target="bench" type="button">
+            <div class="node-sketch" aria-hidden="true">
+              <svg viewBox="0 0 120 100">
+                <rect x="12" y="10" width="96" height="8" fill="#23201c" />
+                <rect x="16" y="28" width="38" height="16" rx="2" fill="#fde68a" stroke="#23201c" stroke-width="1.8" />
+                <rect x="66" y="28" width="38" height="16" rx="2" fill="#fde68a" stroke="#23201c" stroke-width="1.8" />
+                <rect x="16" y="54" width="38" height="16" rx="2" fill="#fde68a" stroke="#23201c" stroke-width="1.8" />
+                <rect x="66" y="54" width="38" height="16" rx="2" fill="#fde68a" stroke="#23201c" stroke-width="1.8" />
+              </svg>
+            </div>
+            <div>
+              <div class="node-tag">01 • 8 GAMES (2 LIVE)</div>
+              <div class="node-title">Last Bench</div>
+              <div class="node-sub">Hand Cricket, Book Cricket, Pen Fight</div>
+            </div>
+            <span class="node-go">OPEN</span>
+          </button>
+
+          <svg class="trail-arrow" viewBox="0 0 60 28" fill="none" aria-hidden="true">
+            <path d="M12 4 C24 22, 36 6, 48 22 M41 22 L49 23 L48 15" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <button class="trail-node pos-2" data-zone-target="ground" type="button">
+            <div class="node-sketch" aria-hidden="true">
+              <svg viewBox="0 0 120 100">
+                <rect x="12" y="14" width="96" height="72" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="2" />
+                <circle cx="60" cy="50" r="20" fill="none" stroke="#c92a2a" stroke-width="2" />
+                <line x1="60" y1="14" x2="60" y2="86" stroke="#15803d" stroke-width="1.5" />
+              </svg>
+            </div>
+            <div>
+              <div class="node-tag">02 • 6 GAMES</div>
+              <div class="node-title">School Ground</div>
+              <div class="node-sub">Foot Tag, Barf-Paani, Chidiya Udd</div>
+            </div>
+            <span class="node-go">OPEN</span>
+          </button>
+
+          <svg class="trail-arrow" viewBox="0 0 60 28" fill="none" aria-hidden="true">
+            <path d="M48 4 C36 22, 24 6, 12 22 M19 22 L11 23 L12 15" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <button class="trail-node pos-3" data-zone-target="gully" type="button">
+            <div class="node-sketch" aria-hidden="true">
+              <svg viewBox="0 0 120 100">
+                <circle cx="28" cy="26" r="14" fill="#fde047" opacity="0.7" />
+                <circle cx="28" cy="26" r="4" fill="#23201c" />
+                <circle cx="92" cy="26" r="14" fill="#fde047" opacity="0.7" />
+                <circle cx="92" cy="26" r="4" fill="#23201c" />
+                <path d="M10 76 L110 76" stroke="#1b4298" stroke-width="2" stroke-dasharray="6 5" />
+                <circle cx="60" cy="54" r="16" fill="none" stroke="#c92a2a" stroke-width="2" />
+              </svg>
+            </div>
+            <div>
+              <div class="node-tag">03 • 5 GAMES</div>
+              <div class="node-title">Evening Gully</div>
+              <div class="node-sub">Gilli-Danda, Five Stones, Dark Room</div>
+            </div>
+            <span class="node-go">OPEN</span>
+          </button>
+        </div>
+
+        <!-- VIEW 2: SELECTED ZONE GAMES SYLLABUS -->
+        <div id="zone-view" class="zone-syllabus hidden" aria-live="polite">
+          <div class="zone-top-strip">
+            <button id="btn-back-map" class="btn-small" type="button">&larr; Sketch Map</button>
+            <div class="zone-switcher">
+              <button class="pill" data-zone-switch="bench" type="button">01 Bench</button>
+              <button class="pill" data-zone-switch="ground" type="button">02 Ground</button>
+              <button class="pill" data-zone-switch="gully" type="button">03 Gully</button>
+            </div>
+          </div>
+
+          <div id="zone-banner-slot"></div>
+          <div id="zone-games-grid"></div>
+        </div>
+      </section>
     </div>
-  </header>
-
-  <main class="container">
-    <!-- HEADER + STICKY NOTE CAMPUS ID + QUICK ROOM JOIN -->
-    <section class="campus-header">
-      <div>
-        <span id="hero-kicker" class="kicker">Rough Copy • 19 Schoolyard Games</span>
-        <h1 id="hero-title"><span class="marker">Where are we playing today?</span></h1>
-        <p id="hero-sub">
-          Tap a sketched zone on the notebook page to enter <strong>Last Bench</strong>, <strong>School Ground</strong>, or <strong>Evening Gully</strong>.
-        </p>
-      </div>
-
-      <div class="hub-controls">
-        <div class="id-card">
-          <div id="id-avatar" class="id-avatar"></div>
-          <div class="id-info">
-            <div id="id-name" class="id-name">Backbencher</div>
-            <div id="id-rank" class="id-rank">New Admission • 0 trophies</div>
-          </div>
-          <button id="btn-edit-id" class="btn-small" type="button">Edit</button>
-        </div>
-
-        <form id="quick-join-form" class="quick-join">
-          <input id="quick-room-input" type="text" maxlength="4" placeholder="ROOM CODE" aria-label="4-letter room code" />
-          <button class="btn accent" type="submit" style="padding:6px 14px; font-size:1rem;">Join</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- VIEW 1: HAND-DRAWN 3-ZONE CAMPUS MAP -->
-    <section id="map-view" class="card" aria-label="Interactive 3-Zone Campus Map">
-      <div class="map-topbar">
-        <span class="map-legend"><strong>Campus Sketch:</strong> Tap a zone cutout to open its games</span>
-        <span class="map-legend">19 Classic Indian Games</span>
-      </div>
-
-      <div class="campus-wings">
-        <!-- ZONE 01: LAST BENCH -->
-        <button class="wing-card" data-zone-target="bench" type="button" style="--wing-bg:#fefce8; --wing-ink:#1b4298;">
-          <div class="wing-art" aria-hidden="true">
-            <svg viewBox="0 0 240 120">
-              <rect x="20" y="10" width="200" height="10" rx="2" fill="#23201c" />
-              <g fill="#fde68a" stroke="#23201c" stroke-width="1.8">
-                <rect x="24" y="32" width="84" height="20" rx="3" />
-                <rect x="132" y="32" width="84" height="20" rx="3" />
-                <rect x="24" y="62" width="84" height="20" rx="3" />
-                <rect x="132" y="62" width="84" height="20" rx="3" />
-                <rect x="24" y="92" width="84" height="20" rx="3" />
-                <rect x="132" y="92" width="84" height="20" rx="3" />
-              </g>
-            </svg>
-          </div>
-          <div>
-            <div class="wing-code">ZONE 01 • 8 GAMES</div>
-            <div class="wing-title">Last Bench</div>
-            <div class="wing-desc">Cricket, Pen Fight, Dots &amp; Boxes</div>
-            <div class="wing-cta">OPEN PAGE &rarr;</div>
-          </div>
-        </button>
-
-        <!-- ZONE 02: SCHOOL GROUND -->
-        <button class="wing-card" data-zone-target="ground" type="button" style="--wing-bg:#f0fdf4; --wing-ink:#15803d;">
-          <div class="wing-art" aria-hidden="true">
-            <svg viewBox="0 0 240 120">
-              <rect x="18" y="14" width="204" height="92" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2" />
-              <circle cx="120" cy="60" r="28" fill="none" stroke="#c92a2a" stroke-width="2" />
-              <line x1="120" y1="14" x2="120" y2="106" stroke="#15803d" stroke-width="1.6" />
-            </svg>
-          </div>
-          <div>
-            <div class="wing-code">ZONE 02 • 6 GAMES</div>
-            <div class="wing-title">School Ground</div>
-            <div class="wing-desc">Foot Tag, Barf-Paani, Chidiya Udd</div>
-            <div class="wing-cta">OPEN PAGE &rarr;</div>
-          </div>
-        </button>
-
-        <!-- ZONE 03: EVENING GULLY -->
-        <button class="wing-card" data-zone-target="gully" type="button" style="--wing-bg:#eff6ff; --wing-ink:#1d4ed8;">
-          <div class="wing-art" aria-hidden="true">
-            <svg viewBox="0 0 240 120">
-              <circle cx="48" cy="34" r="22" fill="#fde047" opacity="0.65" />
-              <circle cx="48" cy="34" r="5" fill="#23201c" />
-              <circle cx="192" cy="34" r="22" fill="#fde047" opacity="0.65" />
-              <circle cx="192" cy="34" r="5" fill="#23201c" />
-              <path d="M 16 92 L 224 92" stroke="#1b4298" stroke-width="2" stroke-dasharray="10 8" />
-              <circle cx="120" cy="64" r="22" fill="none" stroke="#c92a2a" stroke-width="2" />
-            </svg>
-          </div>
-          <div>
-            <div class="wing-code">ZONE 03 • 5 GAMES</div>
-            <div class="wing-title">Evening Gully</div>
-            <div class="wing-desc">Gilli-Danda, Five Stones, Dark Room</div>
-            <div class="wing-cta">OPEN PAGE &rarr;</div>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- VIEW 2: SELECTED ZONE GAMES ONLY -->
-    <section id="zone-view" class="zone-view hidden" aria-live="polite">
-      <div class="zone-nav-bar">
-        <button id="btn-back-map" class="btn secondary" type="button">&larr; Campus Sketch</button>
-        <div class="zone-switcher">
-          <button class="pill" data-zone-switch="bench" type="button">01 • Bench</button>
-          <button class="pill" data-zone-switch="ground" type="button">02 • Ground</button>
-          <button class="pill" data-zone-switch="gully" type="button">03 • Gully</button>
-        </div>
-      </div>
-
-      <div id="zone-banner-slot"></div>
-      <div id="zone-games-grid" class="games-grid"></div>
-    </section>
 
     <!-- AdSense Safe Slot -->
     <aside class="ad-slot" aria-label="Advertisement"></aside>
@@ -483,7 +672,7 @@
   <footer class="site-footer">
     <span>&copy; 2026 BackbenchPlays.in</span>
     <nav class="footer-links" aria-label="Footer">
-      <a href="/">Campus Map</a>
+      <a href="/">Rough Copy</a>
       <a href="/games/cricket/">Hand &amp; Book Cricket</a>
       <a href="/about/">About</a>
       <a href="/privacy/">Privacy Policy</a>
@@ -497,6 +686,7 @@
     import { openLeaderboardModal } from "/shared/leaderboardModal.js";
 
     document.getElementById("btn-open-lb").addEventListener("click", () => openLeaderboardModal("weekly"));
+    document.getElementById("btn-tab-lb")?.addEventListener("click", () => openLeaderboardModal("weekly"));
 
     const mapView = document.getElementById("map-view");
     const zoneView = document.getElementById("zone-view");
@@ -513,7 +703,7 @@
 
     document.getElementById("btn-edit-id").addEventListener("click", () => {
       const p = getProfile();
-      const nextName = prompt("Write your name on the Campus ID:", p.name);
+      const nextName = prompt("Write your name on the Hall Ticket:", p.name);
       if (nextName && nextName.trim()) {
         saveProfile({ name: nextName.trim().slice(0, 18), avatar: (p.avatar + 1) % 4 });
         renderID();
@@ -530,28 +720,115 @@
       location.href = `/games/cricket/?room=${code}`;
     });
 
+    const ZONE_THEME_COLORS = {
+      bench: "#3b2110",
+      ground: "#b5653a",
+      gully: "#1b2234"
+    };
+
+    function setThemeColor(hex) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", hex);
+    }
+
     function openCampusMap(pushHash = true) {
       delete document.body.dataset.zone;
+      setThemeColor("#ece4d5");
       mapView.classList.remove("hidden");
       zoneView.classList.add("hidden");
 
-      document.getElementById("hero-kicker").textContent = "Rough Copy • 19 Schoolyard Games";
+      document.getElementById("hero-kicker").textContent = "CAMPUS SKETCH MAP";
+      document.getElementById("right-page-num").textContent = "TAP A ZONE";
       document.getElementById("hero-title").innerHTML = `<span class="marker">Where are we playing today?</span>`;
       document.getElementById("hero-sub").innerHTML =
-        "Tap a sketched zone on the notebook page to enter <strong>Last Bench</strong>, <strong>School Ground</strong>, or <strong>Evening Gully</strong>.";
+        "Flip to a zone on the opposite page—<strong>Last Bench</strong>, <strong>School Ground</strong>, or <strong>Evening Gully</strong>—or pass a 4-letter room chit to a friend.";
 
       if (pushHash && location.hash) history.pushState(null, "", "/");
+    }
+
+    let currentZoneId = null;
+    let currentZonePage = 1;
+    const GAMES_PER_PAGE = 4;
+
+    function renderZonePage() {
+      if (!currentZoneId) return;
+      const games = GAMES_CATALOG.filter((g) => g.zone === currentZoneId);
+      const totalPages = Math.max(1, Math.ceil(games.length / GAMES_PER_PAGE));
+      if (currentZonePage > totalPages) currentZonePage = totalPages;
+      if (currentZonePage < 1) currentZonePage = 1;
+
+      const start = (currentZonePage - 1) * GAMES_PER_PAGE;
+      const pageGames = games.slice(start, start + GAMES_PER_PAGE);
+      const liveGames = pageGames.filter((g) => g.live);
+      const upcomingGames = pageGames.filter((g) => !g.live);
+
+      const liveHTML = liveGames.length
+        ? `<div class="live-chits-wrap">
+            ${liveGames.map((g) => `
+              <a href="${g.url}" class="live-chit">
+                <div>
+                  <div class="live-chit-title">${g.title}</div>
+                  <div class="live-chit-desc">${g.desc}</div>
+                </div>
+                <span class="play-oval">PLAY &rarr;</span>
+              </a>
+            `).join("")}
+          </div>`
+        : "";
+
+      const upcomingHTML = upcomingGames.length
+        ? `<div class="roster-heading">Penciled on the Bench Roster (Next Up):</div>
+           <ul class="penciled-list">
+             ${upcomingGames.map((g) => {
+               const num = games.indexOf(g) + 1;
+               return `
+               <li class="penciled-row">
+                 <div>
+                   <span class="penciled-name">${num}. ${g.title}</span>
+                   <span style="font-size:0.8rem; color:var(--ink-muted); display:block;">${g.desc}</span>
+                 </div>
+                 <span class="penciled-meta">${g.players}</span>
+               </li>
+             `;}).join("")}
+           </ul>`
+        : "";
+
+      const pagerHTML = totalPages > 1
+        ? `<div class="page-turner">
+             <button id="btn-prev-page" class="btn-small" type="button" ${currentZonePage <= 1 ? "disabled" : ""}>&larr; Prev Page</button>
+             <span class="page-turner-info">Page ${currentZonePage} / ${totalPages}</span>
+             <button id="btn-next-page" class="btn-small" type="button" ${currentZonePage >= totalPages ? "disabled" : ""}>Next Page &rarr;</button>
+           </div>`
+        : "";
+
+      gamesGrid.innerHTML = liveHTML + upcomingHTML + pagerHTML;
+
+      document.getElementById("btn-prev-page")?.addEventListener("click", () => {
+        if (currentZonePage > 1) {
+          currentZonePage--;
+          renderZonePage();
+        }
+      });
+      document.getElementById("btn-next-page")?.addEventListener("click", () => {
+        if (currentZonePage < totalPages) {
+          currentZonePage++;
+          renderZonePage();
+        }
+      });
     }
 
     function openZone(zoneId, pushHash = true) {
       const z = ZONES[zoneId];
       if (!z) return openCampusMap(pushHash);
 
+      currentZoneId = zoneId;
+      currentZonePage = 1;
       document.body.dataset.zone = zoneId;
+      setThemeColor(ZONE_THEME_COLORS[zoneId] || "#ece4d5");
       mapView.classList.add("hidden");
       zoneView.classList.remove("hidden");
 
-      document.getElementById("hero-kicker").textContent = `${z.code} • ${z.subtitle}`;
+      document.getElementById("hero-kicker").textContent = `${z.code} • ${z.name.toUpperCase()}`;
+      document.getElementById("right-page-num").textContent = z.subtitle.toUpperCase();
       document.getElementById("hero-title").innerHTML = `<span class="marker">${z.name}</span>`;
       document.getElementById("hero-sub").textContent = z.atmosphere;
 
@@ -559,45 +836,14 @@
         btn.classList.toggle("active", btn.dataset.zoneSwitch === zoneId);
       });
 
-      const games = GAMES_CATALOG.filter((g) => g.zone === zoneId);
-
       bannerSlot.innerHTML = `
-        <div class="zone-banner" style="--zone-color:${z.accent}; --zone-ink:${z.ink}">
-          <div>
-            <div class="zone-banner-title">
-              <span class="zone-code">${z.code}</span>
-              <h2>${z.name}</h2>
-            </div>
-            <p>${z.atmosphere}</p>
-          </div>
-          <span style="font-family:var(--font-mono); font-size:0.76rem; color:var(--blue-ink); font-weight:700;">
-            ${games.length} GAMES
-          </span>
+        <div style="border-bottom:2px solid var(--ink); padding-bottom:6px;">
+          <h2 style="font-size:1.75rem; line-height:1.05;">${z.name}</h2>
+          <p style="font-size:0.86rem; color:var(--ink-muted);">${z.atmosphere}</p>
         </div>
       `;
 
-      gamesGrid.innerHTML = games
-        .map((g) => {
-          const tag = g.live ? `a href="${g.url}"` : "div";
-          const endTag = g.live ? "a" : "div";
-          return `
-            <${tag} class="game-card ${g.live ? "live" : "soon"}" style="--zone-color:${z.accent}">
-              <div>
-                <div class="card-top">
-                  <div class="game-icon">${g.icon}</div>
-                  <span class="status-tag">${g.tag}</span>
-                </div>
-                <h3 style="margin-top:12px;">${g.title}</h3>
-                <p>${g.desc}</p>
-              </div>
-              <div class="card-foot">
-                <span>${g.players}</span>
-                <span class="play-cta">${g.live ? "PLAY →" : "IN QUEUE"}</span>
-              </div>
-            </${endTag}>
-          `;
-        })
-        .join("");
+      renderZonePage();
 
       if (pushHash && location.hash !== `#${zoneId}`) history.pushState(null, "", `#${zoneId}`);
     }

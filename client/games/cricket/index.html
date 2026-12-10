@@ -6,6 +6,7 @@
   <title>Hand Cricket &amp; Book Cricket Online (Zone 01: Last Bench) | BackbenchPlays.in</title>
   <meta name="description" content="Play Indian Hand Cricket (Odd-Eve) and Book Cricket in Zone 01: Last Bench. Solo vs Bot, Local 2-Player, or 4-letter Online Room." />
   <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#3b2110" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/shared/theme.css" />
   <link rel="stylesheet" href="./style.css" />
@@ -54,8 +55,8 @@
     <div class="wait-card">
       <div class="wait-spinner" aria-hidden="true"></div>
       <span class="wait-tag">ZONE 01 • LAST BENCH</span>
-      <h2 class="wait-title">Setting Up the Pitch...</h2>
-      <p class="wait-sub">Loading Hand Cricket &amp; Book Cricket arena</p>
+      <h2 class="wait-title">Opening Scorebook...</h2>
+      <p class="wait-sub">Setting up Hand Cricket &amp; Book Cricket page</p>
     </div>
   </div>
 
@@ -67,14 +68,13 @@
       <h2 id="wait-screen-title" class="wait-title">Finding Opponent...</h2>
       <p id="wait-screen-sub" class="wait-sub">Searching for an online player...</p>
 
-      <div id="wait-online-pill" class="online-badge" style="margin:2px 0;">
+      <div id="wait-online-pill" class="online-stamp">
         <span class="online-dot"></span>
         <span id="wait-online-count">1 ONLINE NOW</span>
       </div>
 
-      <!-- Shown when waiting inside a 4-letter friend room -->
       <div id="wait-room-panel" class="wait-room-box hidden">
-        <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--muted); font-weight:800;">SHARE THIS 4-LETTER ROOM CODE</div>
+        <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--ink-muted); font-weight:700;">PASS THIS 4-LETTER CHIT TO YOUR FRIEND</div>
         <div id="wait-room-code" class="wait-room-code">ABCD</div>
         <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
           <button id="btn-wait-copy" class="btn-small" type="button">Copy Code</button>
@@ -86,172 +86,190 @@
     </div>
   </div>
 
-  <header class="topbar">
-    <a href="/" class="brand">
-      <img src="/favicon.svg" alt="BackbenchPlays" class="brand-mark" />
-      BackbenchPlays<span class="tld">.in</span>
-    </a>
-    <div class="topbar-right">
-      <button id="btn-cricket-lb" class="nav-chip" type="button">Leaderboard</button>
-      <a href="/#bench" class="nav-chip">Last Bench</a>
+  <main class="desk-stage">
+    <div class="notebook-book">
+      <!-- Right-Edge Protruding Bookmark Tabs -->
+      <aside class="edge-tabs" aria-label="Quick Notebook Tabs">
+        <a href="/#bench" class="edge-tab" style="--tab-bg:#fef08a;">Bench</a>
+        <a href="/#ground" class="edge-tab" style="--tab-bg:#dcfce7;">Ground</a>
+        <a href="/#gully" class="edge-tab" style="--tab-bg:#bfdbfe;">Gully</a>
+      </aside>
+
+      <!-- LEFT PAGE: GAME TITLE, LIVE ONLINE TALLY & BACK-OF-COPY RULES -->
+      <section class="nb-page left-page ruled-surface">
+        <div>
+          <div class="page-meta-row">
+            <a href="/" class="brand-scribble">
+              <span class="brand-stamp">BP</span> BackbenchPlays.in
+            </a>
+            <span class="date-box">ZONE 01 • LAST BENCH</span>
+          </div>
+
+          <h1 class="notebook-h1"><span class="marker">Hand &amp; Book Cricket</span></h1>
+          <p class="notebook-lead">
+            Classic classroom Odd-Eve finger cricket and textbook page-flip cricket—solo vs Bench Bot, Pass &amp; Play, or live 2-player rooms.
+          </p>
+
+          <!-- Ruled Rules Reference Box -->
+          <div class="margin-notes">
+            <h2>How to Play</h2>
+            <p>
+              <strong>Hand Cricket (Odd-Eve):</strong> Both players pick <strong>1 to 6</strong> at the same time (keys <code>1–6</code> for P1, <code>U I O J K L</code> for P2). Same number = <strong>OUT</strong>; different numbers = batter adds their pick.
+            </p>
+            <p style="margin-top:8px;">
+              <strong>Book Cricket:</strong> Tap Flip Page to open a random even page (2–300). Last digit <strong>2, 4, or 6</strong> scores runs, <strong>8</strong> is a dot ball, and <strong>0</strong> is <strong>OUT</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="page-actions-row">
+          <a href="/#bench" class="btn secondary">&larr; Last Bench</a>
+          <button id="btn-cricket-lb" class="btn accent" type="button">Bench Register</button>
+        </div>
+      </section>
+
+      <!-- CENTER SPIRAL WIRE SPINE -->
+      <div class="nb-spine" aria-hidden="true"></div>
+
+      <!-- RIGHT PAGE: MATCHMAKING LOBBY & ACTIVE SCOREBOOK -->
+      <section class="nb-page right-page ruled-surface">
+        <div class="page-meta-row">
+          <span>SCOREBOOK ARENA</span>
+          <span class="online-stamp">
+            <span class="online-dot"></span>
+            <span id="lobby-online-count">1 ONLINE</span>
+          </span>
+        </div>
+
+        <!-- LOBBY -->
+        <div id="menu-screen" class="right-body-stack">
+          <div class="circle-choice-row">
+            <span class="choice-prompt">1. Circle Format:</span>
+            <button class="pill circle-opt active" data-variant="hand" type="button">Hand Cricket</button>
+            <button class="pill circle-opt" data-variant="book" type="button">Book Cricket</button>
+          </div>
+
+          <div class="desk-split">
+            <div class="sticky-queue-note">
+              <div class="note-head">
+                <span class="note-kicker">2. ONLINE MATCH</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="pill active" data-queue-mode="ranked" type="button">Ranked</button>
+                  <button class="pill" data-queue-mode="unranked" type="button">Unranked</button>
+                </div>
+              </div>
+              <p class="note-copy">Auto-match with a live player and earn Weekly RP.</p>
+              <button id="btn-play-online" class="btn primary" type="button" style="width:100%;">Play Online — Ranked</button>
+            </div>
+
+            <div class="practice-slate">
+              <div class="note-kicker" style="color:var(--blue-ink); margin-bottom:6px;">3. PRACTICE</div>
+              <button id="btn-bot" class="btn secondary" type="button" style="width:100%;">Solo vs Bot</button>
+              <button id="btn-local" class="btn secondary" type="button" style="width:100%;">Pass &amp; Play</button>
+            </div>
+          </div>
+
+          <div class="friend-chit-strip">
+            <div class="chit-head">4. Private Friend Room (4-Letter Chit)</div>
+            <div class="chit-controls">
+              <button id="btn-create-room" class="btn accent" type="button">Tear New Code</button>
+              <div class="join-row">
+                <input id="input-room-code" type="text" maxlength="4" placeholder="CODE" autocomplete="off" />
+                <button id="btn-join-room" class="btn secondary" type="button">Join</button>
+              </div>
+            </div>
+            <div id="lobby-error" class="inline-error" role="alert"></div>
+          </div>
+        </div>
+
+        <!-- ACTIVE MATCH -->
+        <div id="game-screen" class="right-body-stack hidden">
+          <div class="game-header">
+            <span id="room-badge" class="room-tag">Solo vs Bot</span>
+            <div style="display:flex; gap:8px;">
+              <button id="btn-rules" class="btn-small" type="button">Rules</button>
+              <button id="btn-exit" class="btn-small" type="button">&larr; Lobby</button>
+            </div>
+          </div>
+
+          <div class="scoreboard">
+            <div class="score-box" id="p0-box">
+              <div class="p-label"><span id="p0-name">Player 1</span> <span id="p0-role" class="role-tag"></span></div>
+              <div class="p-score" id="p0-score">0/0</div>
+              <div class="p-ready" id="p0-ready"></div>
+            </div>
+            <div class="vs-box">
+              <div id="innings-label">1st Innings</div>
+              <div id="target-label">Set a target</div>
+            </div>
+            <div class="score-box" id="p1-box">
+              <div class="p-label"><span id="p1-name">Player 2</span> <span id="p1-role" class="role-tag"></span></div>
+              <div class="p-score" id="p1-score">0/0</div>
+              <div class="p-ready" id="p1-ready"></div>
+            </div>
+          </div>
+
+          <!-- Innings / Role Splash -->
+          <div id="role-splash" class="role-splash hidden" role="status" aria-live="polite">
+            <div id="role-splash-card" class="role-splash-card">
+              <div id="role-icon" class="role-kicker">INNINGS</div>
+              <div id="role-title" class="role-title">YOU ARE BATTING</div>
+              <div id="role-sub" class="role-sub">Pick 1 to 6 — avoid matching the bowler.</div>
+            </div>
+          </div>
+
+          <!-- Hand Cricket Showdown -->
+          <div id="hand-arena" class="hand-arena">
+            <div class="hand-slot" id="hand-p0-slot">
+              <div id="hand-p0" class="hand-wrap"></div>
+              <span id="hand-p0-num" class="hand-num">Ready</span>
+            </div>
+            <div class="clash-badge">VS</div>
+            <div class="hand-slot" id="hand-p1-slot">
+              <div id="hand-p1" class="hand-wrap mirrored"></div>
+              <span id="hand-p1-num" class="hand-num">Ready</span>
+            </div>
+          </div>
+
+          <div id="event-banner" class="event-banner">Choose Bat or Bowl to start.</div>
+
+          <!-- Toss -->
+          <div id="toss-controls" class="controls hidden">
+            <div style="display:flex; gap:12px; width:100%; max-width:340px;">
+              <button class="btn primary" data-toss="BAT" type="button" style="flex:1;">Bat First</button>
+              <button class="btn secondary" data-toss="BOWL" type="button" style="flex:1;">Bowl First</button>
+            </div>
+          </div>
+
+          <!-- Hand Cricket Keypad -->
+          <div id="hand-controls" class="controls hidden">
+            <p id="turn-hint" class="hint"></p>
+            <div class="num-grid">
+              <button class="num-btn" data-num="1" type="button">1</button>
+              <button class="num-btn" data-num="2" type="button">2</button>
+              <button class="num-btn" data-num="3" type="button">3</button>
+              <button class="num-btn" data-num="4" type="button">4</button>
+              <button class="num-btn" data-num="5" type="button">5</button>
+              <button class="num-btn" data-num="6" type="button">6</button>
+            </div>
+          </div>
+
+          <!-- Book Cricket Flip -->
+          <div id="book-controls" class="controls hidden">
+            <div id="book-page-display" class="book-page">Page —</div>
+            <button id="btn-flip-page" class="btn gold big-btn" type="button">Flip Page</button>
+          </div>
+
+          <!-- Rematch -->
+          <div id="gameover-controls" class="controls hidden">
+            <button id="btn-rematch" class="btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
     </div>
-  </header>
-
-  <main class="container narrow">
-    <!-- LOBBY -->
-    <section id="menu-screen" class="card">
-      <div class="lobby-kicker">ZONE 01 • LAST BENCH</div>
-      <h1>Hand &amp; Book Cricket</h1>
-      <p class="subtitle">Queue online in Ranked or Unranked, play solo vs Bot, or open a private friend room.</p>
-
-      <div class="toggle-row">
-        <label>Format</label>
-        <button class="pill active" data-variant="hand" type="button">Hand Cricket</button>
-        <button class="pill" data-variant="book" type="button">Book Cricket</button>
-      </div>
-
-      <!-- PLAY ONLINE (LIVE ONLINE COUNT SHOWN HERE BEFORE MATCHMAKING) -->
-      <div class="online-match-panel">
-        <div class="online-panel-head">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:800; color:var(--accent);">PLAY ONLINE</span>
-            <span class="online-badge">
-              <span class="online-dot"></span>
-              <span id="lobby-online-count">1 ONLINE</span>
-            </span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="pill active" data-queue-mode="ranked" type="button">Ranked (RP)</button>
-            <button class="pill" data-queue-mode="unranked" type="button">Unranked</button>
-          </div>
-        </div>
-        <button id="btn-play-online" class="btn accent" type="button" style="width:100%;">Play Online — Ranked</button>
-      </div>
-
-      <div class="mode-grid">
-        <button id="btn-bot" class="btn primary" type="button">Solo vs Bot</button>
-        <button id="btn-local" class="btn secondary" type="button">Local 2-Player</button>
-      </div>
-
-      <div class="divider"><span>Private Friend Room</span></div>
-
-      <div class="online-box">
-        <button id="btn-create-room" class="btn secondary" type="button">Create 4-Letter Room</button>
-        <div class="join-row">
-          <input id="input-room-code" type="text" maxlength="4" placeholder="ROOM CODE" autocomplete="off" />
-          <button id="btn-join-room" class="btn secondary" type="button">Join</button>
-        </div>
-        <div id="lobby-error" class="inline-error" role="alert"></div>
-      </div>
-    </section>
-
-    <!-- ACTIVE MATCH -->
-    <section id="game-screen" class="card hidden">
-      <div class="game-header">
-        <span id="room-badge" class="room-tag">Solo vs Bot</span>
-        <div style="display:flex; gap:8px;">
-          <button id="btn-rules" class="btn-small" type="button">Rules</button>
-          <button id="btn-exit" class="btn-small" type="button">&larr; Lobby</button>
-        </div>
-      </div>
-
-      <div class="scoreboard">
-        <div class="score-box" id="p0-box">
-          <div class="p-label"><span id="p0-name">Player 1</span> <span id="p0-role" class="role-tag"></span></div>
-          <div class="p-score" id="p0-score">0/0</div>
-          <div class="p-ready" id="p0-ready"></div>
-        </div>
-        <div class="vs-box">
-          <div id="innings-label">1st Innings</div>
-          <div id="target-label">Set a target</div>
-        </div>
-        <div class="score-box" id="p1-box">
-          <div class="p-label"><span id="p1-name">Player 2</span> <span id="p1-role" class="role-tag"></span></div>
-          <div class="p-score" id="p1-score">0/0</div>
-          <div class="p-ready" id="p1-ready"></div>
-        </div>
-      </div>
-
-      <!-- Innings / Role Splash -->
-      <div id="role-splash" class="role-splash hidden" role="status" aria-live="polite">
-        <div id="role-splash-card" class="role-splash-card">
-          <div id="role-icon" class="role-kicker">INNINGS</div>
-          <div id="role-title" class="role-title">YOU ARE BATTING</div>
-          <div id="role-sub" class="role-sub">Pick 1 to 6 — avoid matching the bowler.</div>
-        </div>
-      </div>
-
-      <!-- Hand Cricket Showdown -->
-      <div id="hand-arena" class="hand-arena">
-        <div class="hand-slot" id="hand-p0-slot">
-          <div id="hand-p0" class="hand-wrap"></div>
-          <span id="hand-p0-num" class="hand-num">Ready</span>
-        </div>
-        <div class="clash-badge">VS</div>
-        <div class="hand-slot" id="hand-p1-slot">
-          <div id="hand-p1" class="hand-wrap mirrored"></div>
-          <span id="hand-p1-num" class="hand-num">Ready</span>
-        </div>
-      </div>
-
-      <div id="event-banner" class="event-banner">Choose Bat or Bowl to start.</div>
-
-      <!-- Toss -->
-      <div id="toss-controls" class="controls hidden">
-        <div class="mode-grid" style="width:100%; max-width:340px;">
-          <button class="btn primary" data-toss="BAT" type="button">Bat First</button>
-          <button class="btn secondary" data-toss="BOWL" type="button">Bowl First</button>
-        </div>
-      </div>
-
-      <!-- Hand Cricket Keypad -->
-      <div id="hand-controls" class="controls hidden">
-        <p id="turn-hint" class="hint"></p>
-        <div class="num-grid">
-          <button class="num-btn" data-num="1" type="button">1</button>
-          <button class="num-btn" data-num="2" type="button">2</button>
-          <button class="num-btn" data-num="3" type="button">3</button>
-          <button class="num-btn" data-num="4" type="button">4</button>
-          <button class="num-btn" data-num="5" type="button">5</button>
-          <button class="num-btn" data-num="6" type="button">6</button>
-        </div>
-      </div>
-
-      <!-- Book Cricket Flip -->
-      <div id="book-controls" class="controls hidden">
-        <div id="book-page-display" class="book-page">Page —</div>
-        <button id="btn-flip-page" class="btn gold big-btn" type="button">Flip Page</button>
-      </div>
-
-      <!-- Rematch -->
-      <div id="gameover-controls" class="controls hidden">
-        <button id="btn-rematch" class="btn primary" type="button">Play Again</button>
-      </div>
-    </section>
 
     <!-- AdSense Safe Slot -->
     <aside class="ad-slot" aria-label="Advertisement"></aside>
-
-    <!-- Crawl-Friendly Rules & SEO Guide -->
-    <article class="card seo-content">
-      <h2>Play Hand Cricket &amp; Book Cricket Online (Odd-Eve &amp; Number Cricket)</h2>
-      <p>
-        <strong>Hand Cricket</strong> (known across Indian schools and hostels as <em>Odd-Eve</em>, <em>Finger Cricket</em>, or <em>Number Cricket</em>) and <strong>Book Cricket</strong> belong to <strong>Zone 01: Last Bench</strong> on BackbenchPlays.in. Practice solo against the bot, share one device in Local 2-Player mode, or open a private 4-letter room code to play live with a friend.
-      </p>
-
-      <h3>Hand Cricket Rules &amp; Controls</h3>
-      <ul>
-        <li><strong>Toss:</strong> Player 1 chooses whether to bat or bowl first.</li>
-        <li><strong>Simultaneous Picks:</strong> Both players pick a number from <strong>1 to 6</strong> at the same time. On one keyboard, Player 1 uses <code>1–6</code> and Player 2 uses <code>U I O J K L</code>.</li>
-        <li><strong>Runs vs. Wickets:</strong> Same number means the batter is bowled <strong>OUT</strong>. Different numbers add the batter's pick (1 to 6 runs) to the scoreboard.</li>
-      </ul>
-
-      <h3>Book Cricket Rules</h3>
-      <ul>
-        <li>Each tap flips to a random even-numbered page between 2 and 300.</li>
-        <li>The last digit decides the ball: <strong>2, 4, or 6</strong> adds runs, <strong>8</strong> is a dot ball (0 runs), and <strong>0</strong> is <strong>OUT</strong>.</li>
-      </ul>
-    </article>
   </main>
 
   <!-- Victory Overlay -->
