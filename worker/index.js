@@ -141,7 +141,7 @@ export class CampusHub extends DurableObject {
     // Internal Match Result Recorder (called server-side by CricketRoom)
     if (url.pathname === "/internal/record-match" && request.method === "POST") {
       const body = await request.json();
-      this._recordMatchResult(body);
+      await this._recordMatchResult(body);
       return Response.json({ ok: true });
     }
 
@@ -150,41 +150,73 @@ export class CampusHub extends DurableObject {
       return Response.json({ online: this._getOnlineCount() });
     }
 
-    // Leaderboard API
+    // Leaderboard API (reads from D1 `env.DB` when bound, with DO SQLite fallback)
     if (url.pathname === "/api/leaderboard") {
       const { currentWeek, prevWeek, resetsInMs } = getISTWeekInfo();
+      let weeklyTop = [];
+      let lastWeekWinners = [];
+      let allTimeTop = [];
 
-      const weeklyTop = this.ctx.storage.sql
-        .exec(
-          `SELECT player_id, name, avatar, rp, wins, matches
-           FROM weekly_ranked
-           WHERE week_key = ? AND matches > 0
-           ORDER BY rp DESC, wins DESC, updated_at ASC
-           LIMIT 20`,
-          currentWeek
-        )
-        .toArray();
+      if (this.env.DB) {
+        const [wRes, lwRes, atRes] = await Promise.all([
+          this.env.DB.prepare(
+            `SELECT player_id, name, avatar, rp, wins, matches
+             FROM weekly_ranked
+             WHERE week_key = ? AND matches > 0
+             ORDER BY rp DESC, wins DESC, updated_at ASC
+             LIMIT 20`
+          ).bind(currentWeek).all(),
+          this.env.DB.prepare(
+            `SELECT player_id, name, avatar, rp, wins
+             FROM weekly_ranked
+             WHERE week_key = ? AND wins > 0
+             ORDER BY rp DESC, wins DESC, updated_at ASC
+             LIMIT 3`
+          ).bind(prevWeek).all(),
+          this.env.DB.prepare(
+            `SELECT player_id, name, avatar, total_wins, total_matches
+             FROM players
+             WHERE total_wins > 0
+             ORDER BY total_wins DESC, updated_at ASC
+             LIMIT 20`
+          ).all()
+        ]);
+        weeklyTop = wRes.results || [];
+        lastWeekWinners = lwRes.results || [];
+        allTimeTop = atRes.results || [];
+      } else {
+        weeklyTop = this.ctx.storage.sql
+          .exec(
+            `SELECT player_id, name, avatar, rp, wins, matches
+             FROM weekly_ranked
+             WHERE week_key = ? AND matches > 0
+             ORDER BY rp DESC, wins DESC, updated_at ASC
+             LIMIT 20`,
+            currentWeek
+          )
+          .toArray();
 
-      const lastWeekWinners = this.ctx.storage.sql
-        .exec(
-          `SELECT player_id, name, avatar, rp, wins
-           FROM weekly_ranked
-           WHERE week_key = ? AND wins > 0
-           ORDER BY rp DESC, wins DESC, updated_at ASC
-           LIMIT 3`,
-          prevWeek
-        )
-        .toArray();
+        lastWeekWinners = this.ctx.storage.sql
+          .exec(
+            `SELECT player_id, name, avatar, rp, wins
+             FROM weekly_ranked
+             WHERE week_key = ? AND wins > 0
+             ORDER BY rp DESC, wins DESC, updated_at ASC
+             LIMIT 3`,
+            prevWeek
+          )
+          .toArray();
 
-      const allTimeTop = this.ctx.storage.sql
-        .exec(
-          `SELECT player_id, name, avatar, total_wins, total_matches
-           FROM players
-           WHERE total_wins > 0
-           ORDER BY total_wins DESC, updated_at ASC
-           LIMIT 20`
-        )
-        .toArray();
+        allTimeTop = this.ctx.storage.sql
+          .exec(
+            `SELECT player_id, name, avatar, total_wins, total_matches
+             FROM players
+             WHERE total_wins > 0
+             ORDER BY total_wins DESC, updated_at ASC
+             LIMIT 20`
+          )
+          .toArray();
+      }
 
       return Response.json({
         online: this._getOnlineCount(),
@@ -231,11 +263,65 @@ export class CampusHub extends DurableObject {
     try { newSocket.close(1000, "Matched"); } catch {}
   }
 
-  _recordMatchResult({ matchType, players, winner }) {
+  async _recordMatchResult({ matchType, players, winner }) {
     if (!Array.isArray(players) || players.length < 2) return;
     const { currentWeek } = getISTWeekInfo();
     const now = Date.now();
     const isTie = winner === "TIE";
+
+    if (this.env.DB) {
+      const stmts = [];
+      players.forEach((p, idx) => {
+        if (!p || !p.playerId) return;
+        const won = !isTie && winner === idx ? 1 : 0;
+
+        stmts.push(
+          this.env.DB.prepare(
+            `INSERT INTO players (player_id, name, avatar, total_wins, total_matches, updated_at)
+             VALUES (?, ?, ?, ?, 1, ?)
+             ON CONFLICT(player_id) DO UPDATE SET
+               name = excluded.name,
+               avatar = excluded.avatar,
+               total_wins = players.total_wins + excluded.total_wins,
+               total_matches = players.total_matches + 1,
+               updated_at = excluded.updated_at`
+          ).bind(p.playerId, p.name || "Backbencher", p.avatar || 0, won, now)
+        );
+
+        if (matchType === "ranked") {
+          const rpDelta = isTie ? 5 : won ? 25 : -10;
+          const initialRp = Math.max(0, rpDelta);
+
+          stmts.push(
+            this.env.DB.prepare(
+              `INSERT INTO weekly_ranked (week_key, player_id, name, avatar, rp, wins, matches, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+               ON CONFLICT(week_key, player_id) DO UPDATE SET
+                 name = excluded.name,
+                 avatar = excluded.avatar,
+                 rp = MAX(0, weekly_ranked.rp + ?),
+                 wins = weekly_ranked.wins + excluded.wins,
+                 matches = weekly_ranked.matches + 1,
+                 updated_at = excluded.updated_at`
+            ).bind(
+              currentWeek,
+              p.playerId,
+              p.name || "Backbencher",
+              p.avatar || 0,
+              initialRp,
+              won,
+              now,
+              rpDelta
+            )
+          );
+        }
+      });
+
+      if (stmts.length > 0) {
+        await this.env.DB.batch(stmts);
+      }
+      return;
+    }
 
     this.ctx.storage.transactionSync(() => {
       players.forEach((p, idx) => {

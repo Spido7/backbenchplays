@@ -21,3 +21,8 @@ new_sqlite_classes = ["CricketRoom"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["CampusHub"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "backbenchplays-db"
+database_id = "e63f0e75-5326-49b9-a3dd-9f5e00d07b48"
