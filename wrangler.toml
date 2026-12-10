@@ -1,0 +1,14 @@
+name = "backbenchplays"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./client"
+
+[[durable_objects.bindings]]
+name = "CRICKET_ROOM"
+class_name = "CricketRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CricketRoom"]

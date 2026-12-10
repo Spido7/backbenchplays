@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Hand Cricket & Book Cricket Online Multiplayer | BackbenchPlays</title>
+  <meta name="description" content="Play classic Indian Hand Cricket (Odd-Eve) and Book Cricket online with friends using a 4-letter room code, locally on one device, or solo vs AI bot. Free on BackbenchPlays." />
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- FAQ Structured Data for Google Search Rich Snippets -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do you play Hand Cricket online with a friend?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Select Online Room, click Create Room to generate a 4-letter code, and share it with your friend. Both players pick a number from 1 to 6 simultaneously—if the numbers match, the batter is OUT; otherwise the batter scores runs."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the rules of Book Cricket?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In Book Cricket, you flip to a random even-numbered page and look at the last digit: 2, 4, or 6 adds runs, 8 is a dot ball (0 runs), and 0 means OUT."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">🏏 BackbenchPlays<span>.in</span></a>
+    <span class="badge">Hand & Book Cricket</span>
+  </header>
+
+  <main class="container">
+    <!-- MENU / LOBBY VIEW -->
+    <section id="menu-screen" class="card">
+      <h1>Hand Cricket & Book Cricket</h1>
+      <p class="subtitle">Classic Indian classroom cricket — play solo, pass-and-play, or online with friends.</p>
+
+      <div class="toggle-row">
+        <label>Game Mode:</label>
+        <button class="pill active" data-variant="hand">✋ Hand Cricket</button>
+        <button class="pill" data-variant="book">📖 Book Cricket</button>
+      </div>
+
+      <div class="mode-grid">
+        <button id="btn-bot" class="btn primary">🤖 Play vs Bot (Solo)</button>
+        <button id="btn-local" class="btn secondary">⌨️ Local 2-Player (Same Device)</button>
+      </div>
+
+      <div class="divider"><span>OR PLAY ONLINE</span></div>
+
+      <div class="online-box">
+        <button id="btn-create-room" class="btn accent">Create 4-Letter Room</button>
+        <div class="join-row">
+          <input id="input-room-code" type="text" maxlength="4" placeholder="CODE (e.g. ABCD)" />
+          <button id="btn-join-room" class="btn secondary">Join</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE GAME VIEW -->
+    <section id="game-screen" class="card hidden">
+      <div class="game-header">
+        <span id="room-badge" class="room-tag">Mode: Solo</span>
+        <button id="btn-exit" class="btn-small">← Menu</button>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-box" id="p0-box">
+          <div class="p-label">Player 1 <span id="p0-role"></span></div>
+          <div class="p-score" id="p0-score">0/0</div>
+          <div class="p-ready" id="p0-ready"></div>
+        </div>
+        <div class="vs-box">
+          <div id="innings-label">1st Innings</div>
+          <div id="target-label">Set a target</div>
+        </div>
+        <div class="score-box" id="p1-box">
+          <div class="p-label">Player 2 <span id="p1-role"></span></div>
+          <div class="p-score" id="p1-score">0/0</div>
+          <div class="p-ready" id="p1-ready"></div>
+        </div>
+      </div>
+
+      <div id="event-banner" class="event-banner">Choose Bat or Bowl!</div>
+
+      <!-- Toss Controls -->
+      <div id="toss-controls" class="controls hidden">
+        <button class="btn primary" data-toss="BAT">🏏 Bat First</button>
+        <button class="btn secondary" data-toss="BOWL">⚾ Bowl First</button>
+      </div>
+
+      <!-- Hand Cricket Number Pad (1-6) -->
+      <div id="hand-controls" class="controls hidden">
+        <p id="turn-hint" class="hint"></p>
+        <div class="num-grid">
+          <button class="num-btn" data-num="1">1</button>
+          <button class="num-btn" data-num="2">2</button>
+          <button class="num-btn" data-num="3">3</button>
+          <button class="num-btn" data-num="4">4</button>
+          <button class="num-btn" data-num="5">5</button>
+          <button class="num-btn" data-num="6">6</button>
+        </div>
+      </div>
+
+      <!-- Book Cricket Flip Button -->
+      <div id="book-controls" class="controls hidden">
+        <div id="book-page-display" class="book-page">📖 Page —</div>
+        <button id="btn-flip-page" class="btn accent big-btn">Flip Book Page</button>
+      </div>
+
+      <!-- Rematch Controls -->
+      <div id="gameover-controls" class="controls hidden">
+        <button id="btn-rematch" class="btn primary">🔄 Play Again</button>
+      </div>
+    </section>
+
+    <!-- ADSENSE SAFE CONTAINER (Outside interactive game area) -->
+    <aside class="ad-slot" aria-label="Advertisement">
+      <span>Ad Space (Paste Google AdSense unit here after approval)</span>
+    </aside>
+
+    <!-- CRAWLABLE SEO CONTENT FOR GOOGLE SEARCH & ADSENSE APPROVAL -->
+    <article class="card seo-content">
+      <h2>How to Play Hand Cricket & Book Cricket Online</h2>
+      <p>
+        Before smartphones took over school breaks, <strong>Hand Cricket</strong> (also called <em>Odd-Eve Cricket</em>) and <strong>Book Cricket</strong> were the ultimate backbench classroom games across India. Now you can relive the exact same thrill directly in your browser on <strong>BackbenchPlays.in</strong> with zero downloads.
+      </p>
+
+      <h3>Hand Cricket Rules</h3>
+      <ul>
+        <li><strong>Toss:</strong> Player 1 chooses whether to bat or bowl first.</li>
+        <li><strong>Simultaneous Picks:</strong> Both players secretly choose a number between <strong>1 and 6</strong> (on keyboard, Player 1 can press <code>1–6</code> and Player 2 can press <code>U, I, O, J, K, L</code> in Local Mode).</li>
+        <li><strong>Runs vs. Out:</strong> If both players pick the <strong>same number</strong>, the batter is <strong>OUT</strong>! If the numbers differ, the batter's number is added to their score.</li>
+      </ul>
+
+      <h3>Book Cricket Rules</h3>
+      <ul>
+        <li>The batter flips open a random even-numbered textbook page (2 to 300).</li>
+        <li>Look at the <strong>last digit</strong> of the page number: <strong>2, 4, or 6</strong> scores runs, <strong>8</strong> is a dot ball (0 runs), and <strong>0</strong> means <strong>OUT</strong>!</li>
+      </ul>
+    </article>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
