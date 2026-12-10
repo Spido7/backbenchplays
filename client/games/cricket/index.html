@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play Hand Cricket & Book Cricket Online Multiplayer | BackbenchPlays</title>
   <meta name="description" content="Play classic Indian Hand Cricket (Odd-Eve) and Book Cricket online with friends using a 4-letter room code, locally on one device, or solo vs AI bot. Free on BackbenchPlays." />
+  <link rel="stylesheet" href="/shared/theme.css" />
   <link rel="stylesheet" href="./style.css" />
 
   <!-- FAQ Structured Data for Google Search Rich Snippets -->
@@ -36,7 +37,10 @@
 <body>
   <header class="topbar">
     <a href="/" class="brand">🏏 BackbenchPlays<span>.in</span></a>
-    <span class="badge">Hand & Book Cricket</span>
+    <div class="topbar-right">
+      <button id="btn-theme-toggle" class="theme-toggle" type="button">🟩 Chalk</button>
+      <a href="/" class="badge" style="text-decoration:none;">All Games</a>
+    </div>
   </header>
 
   <main class="container">
@@ -88,6 +92,28 @@
           <div class="p-label">Player 2 <span id="p1-role"></span></div>
           <div class="p-score" id="p1-score">0/0</div>
           <div class="p-ready" id="p1-ready"></div>
+        </div>
+      </div>
+
+      <!-- Full-Screen Batting / Bowling Action Banner -->
+      <div id="role-splash" class="role-splash hidden" role="status" aria-live="polite">
+        <div id="role-splash-card" class="role-splash-card">
+          <div id="role-icon" class="role-icon">🏏</div>
+          <div id="role-title" class="role-title">YOU ARE BATTING</div>
+          <div id="role-sub" class="role-sub">Score runs (1–6) — avoid matching the bowler!</div>
+        </div>
+      </div>
+
+      <!-- Visual Hand Showdown Arena (Hand Cricket only) -->
+      <div id="hand-arena" class="hand-arena">
+        <div class="hand-slot" id="hand-p0-slot">
+          <div id="hand-p0" class="hand-wrap"></div>
+          <span id="hand-p0-num" class="hand-num">—</span>
+        </div>
+        <div class="clash-badge">VS</div>
+        <div class="hand-slot" id="hand-p1-slot">
+          <div id="hand-p1" class="hand-wrap mirrored"></div>
+          <span id="hand-p1-num" class="hand-num">—</span>
         </div>
       </div>
 
@@ -151,6 +177,22 @@
     </article>
   </main>
 
+  <!-- Animated Victory Overlay -->
+  <div id="win-overlay" class="win-overlay hidden" role="dialog" aria-live="assertive">
+    <div id="confetti-layer" class="confetti-layer"></div>
+    <div id="win-banner" class="win-banner">
+      <div id="win-trophy" class="win-trophy">🏆</div>
+      <div id="win-kicker" class="win-kicker">MATCH COMPLETE</div>
+      <h2 id="win-title" class="win-title">Player 1 Wins!</h2>
+      <p id="win-sub" class="win-sub">Final Score: 18/0 vs 14/1</p>
+      <div class="win-actions">
+        <button id="btn-overlay-rematch" class="btn primary">🔄 Play Again</button>
+        <button id="btn-overlay-close" class="btn secondary">View Board</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/shared/theme.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

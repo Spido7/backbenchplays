@@ -1,4 +1,5 @@
 import { CricketEngine } from "../../shared/CricketEngine.js";
+import { getHandSVG } from "./handAssets.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -9,6 +10,9 @@ let ws = null;
 let myPlayerIndex = 0;
 let localTurnP = 0; // For pass-and-play clicking in Local Hand Cricket
 let currentState = null;
+let winBannerShown = false;
+let lastBannerBatter = null;
+let roleSplashTimeout = null;
 
 // --- Variant Selector ---
 document.querySelectorAll(".pill").forEach((btn) => {
@@ -32,6 +36,15 @@ $("btn-join-room").addEventListener("click", () => {
   connectOnline(code);
 });
 $("btn-exit").addEventListener("click", exitToMenu);
+
+$("btn-overlay-rematch").addEventListener("click", () => {
+  hideWinBanner();
+  $("btn-rematch").click();
+});
+
+$("btn-overlay-close").addEventListener("click", hideWinBanner);
+
+$("role-splash").addEventListener("click", hideRoleSplash);
 
 function startOffline(mode) {
   playMode = mode;
@@ -172,6 +185,9 @@ function render(state, connected = 2) {
   banner.textContent = connected < 2 && playMode === "online" ? "Waiting for Player 2 to join..." : state.lastEvent.text;
   banner.classList.toggle("out", Boolean(state.lastEvent.isOut));
 
+  renderHands(state);
+  updateRoleSplash(state, connected);
+
   // Toggle Control Panels
   $("toss-controls").classList.toggle("hidden", !(state.phase === "TOSS" && (playMode !== "online" || (myPlayerIndex === 0 && connected === 2))));
   $("hand-controls").classList.toggle("hidden", !(state.phase === "PLAYING" && state.variant === "hand" && connected === 2));
@@ -189,6 +205,14 @@ function render(state, connected = 2) {
     $("btn-flip-page").disabled = !isMyBat;
     $("btn-flip-page").textContent = isMyBat ? "Flip Book Page" : "Opponent is flipping...";
   }
+
+  if (state.phase === "GAMEOVER" && !winBannerShown) {
+    winBannerShown = true;
+    showWinBanner(state);
+  } else if (state.phase !== "GAMEOVER" && winBannerShown) {
+    winBannerShown = false;
+    hideWinBanner();
+  }
 }
 
 function showGameScreen() {
@@ -199,7 +223,168 @@ function showGameScreen() {
 function exitToMenu() {
   if (ws) { ws.close(); ws = null; }
   playMode = null;
+  hideRoleSplash();
+  lastBannerBatter = null;
+  hideWinBanner();
+  winBannerShown = false;
   $("game-screen").classList.add("hidden");
   $("menu-screen").classList.remove("hidden");
+}
+
+function renderHands(state) {
+  const arena = $("hand-arena");
+  const isHand = state.variant === "hand";
+  arena.classList.toggle("hidden", !isHand);
+  if (!isHand) return;
+
+  const [p0, p1] = state.players;
+  const m0 = state.lastEvent.p0Move;
+  const m1 = state.lastEvent.p1Move;
+
+  // Show closed fist (0) if waiting/locked in, otherwise show last thrown hand (1–6)
+  const showVal0 = p0.ready ? 0 : (m0 ?? 0);
+  const showVal1 = p1.ready ? 0 : (m1 ?? 0);
+
+  const el0 = $("hand-p0");
+  const el1 = $("hand-p1");
+
+  el0.innerHTML = getHandSVG(showVal0, { cuffColor: "#22c55e" });
+  el1.innerHTML = getHandSVG(showVal1, { cuffColor: "#38bdf8" });
+
+  $("hand-p0-num").textContent = p0.ready ? "Locked!" : (m0 ? `Threw ${m0}` : "Ready");
+  $("hand-p1-num").textContent = p1.ready ? "Locked!" : (m1 ? `Threw ${m1}` : "Ready");
+
+  // Toggle bounce animation when a player has locked in their move
+  el0.classList.toggle("ready-bounce", p0.ready);
+  el1.classList.toggle("ready-bounce", p1.ready);
+
+  // Trigger pop animation when both hands reveal a new ball
+  if (!p0.ready && !p1.ready && m0 !== null && m1 !== null) {
+    el0.classList.remove("pop");
+    el1.classList.remove("pop");
+    void el0.offsetWidth; // force reflow to replay CSS animation
+    el0.classList.add("pop");
+    el1.classList.add("pop");
+  }
+}
+
+function showWinBanner(state) {
+  const overlay = $("win-overlay");
+  const banner = $("win-banner");
+  const [p0, p1] = state.players;
+
+  let trophy = "🏆";
+  let kicker = "VICTORY";
+  let title = "";
+  let theme = ""; // "" (win), "tie", or "loss"
+
+  if (state.winner === "TIE") {
+    trophy = "🤝";
+    kicker = "DEADLOCK";
+    title = "Match Tied!";
+    theme = "tie";
+  } else {
+    const winnerObj = state.players[state.winner];
+    const isMyWin =
+      (playMode === "online" && state.winner === myPlayerIndex) ||
+      (playMode === "bot" && state.winner === 0);
+
+    if (playMode === "local") {
+      title = `${winnerObj.name} Wins!`;
+    } else if (isMyWin) {
+      title = "You Win!";
+    } else {
+      trophy = "💔";
+      kicker = "DEFEAT";
+      title = `${winnerObj.name} Wins!`;
+      theme = "loss";
+    }
+  }
+
+  banner.className = `win-banner ${theme}`.trim();
+  $("win-trophy").textContent = trophy;
+  $("win-kicker").textContent = kicker;
+  $("win-title").textContent = title;
+  $("win-sub").textContent = `${p0.name}: ${p0.score}/${p0.wickets}  •  ${p1.name}: ${p1.score}/${p1.wickets}`;
+
+  overlay.classList.remove("hidden");
+  if (theme !== "loss") spawnConfetti();
+}
+
+function hideWinBanner() {
+  $("win-overlay").classList.add("hidden");
+  $("confetti-layer").innerHTML = "";
+}
+
+function spawnConfetti() {
+  const layer = $("confetti-layer");
+  layer.innerHTML = "";
+  const colors = ["#22c55e", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#fde047"];
+
+  for (let i = 0; i < 48; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty("--dur", `${1.8 + Math.random() * 1.6}s`);
+    piece.style.setProperty("--delay", `${Math.random() * 0.45}s`);
+    piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 140}px`);
+    layer.appendChild(piece);
+  }
+}
+
+function updateRoleSplash(state, connected) {
+  const isPlaying = state.phase === "PLAYING" && connected === 2;
+  if (!isPlaying) {
+    hideRoleSplash();
+    lastBannerBatter = null;
+    return;
+  }
+
+  if (lastBannerBatter === state.batter) return;
+  lastBannerBatter = state.batter;
+
+  const batterPlayer = state.players[state.batter];
+  const bowlerPlayer = state.players[1 - state.batter];
+  let isBattingView = false;
+  let title = "";
+  let sub = "";
+
+  if (playMode === "local") {
+    isBattingView = true;
+    title = `${batterPlayer.name.toUpperCase()} IS BATTING`;
+    sub =
+      state.variant === "hand"
+        ? `⚾ ${bowlerPlayer.name} is Bowling`
+        : `📖 Flip the page to score runs!`;
+  } else {
+    isBattingView = myPlayerIndex === state.batter;
+    title = isBattingView ? "YOU ARE BATTING" : "YOU ARE BOWLING";
+    if (state.variant === "hand") {
+      sub = isBattingView
+        ? "Score runs (1–6) — avoid matching the bowler!"
+        : "Match the batter's number (1–6) to take a wicket!";
+    } else {
+      sub = isBattingView
+        ? "Flip the book page to score runs!"
+        : `${batterPlayer.name} is flipping the book...`;
+    }
+  }
+
+  const card = $("role-splash-card");
+  card.classList.toggle("batting", isBattingView);
+  card.classList.toggle("bowling", !isBattingView);
+  $("role-icon").textContent = isBattingView ? "🏏" : "⚾";
+  $("role-title").textContent = title;
+  $("role-sub").textContent = sub;
+
+  $("role-splash").classList.remove("hidden");
+  clearTimeout(roleSplashTimeout);
+  roleSplashTimeout = setTimeout(hideRoleSplash, 1300);
+}
+
+function hideRoleSplash() {
+  clearTimeout(roleSplashTimeout);
+  $("role-splash")?.classList.add("hidden");
 }
 

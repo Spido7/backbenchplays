@@ -1,9 +1,10 @@
 name = "backbenchplays"
 main = "worker/index.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2025-07-18"
 
 [assets]
 directory = "./client"
+binding = "ASSETS"
 
 [[durable_objects.bindings]]
 name = "CRICKET_ROOM"

@@ -19,7 +19,10 @@ export default {
     }
 
     // Serve static frontend files from ./client
-    return env.ASSETS.fetch(request);
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response("Not Found", { status: 404 });
   }
 };
 

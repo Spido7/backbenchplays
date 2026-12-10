@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BackbenchPlays.in — Classic Indian Schoolyard Multiplayer Games</title>
+  <meta name="description" content="Play Hand Cricket, Book Cricket, 007, Dots & Boxes, and Pen Fight online with friends using 4-letter room codes." />
+  <link rel="stylesheet" href="/shared/theme.css" />
+  <style>
+    .hero { margin-bottom: 6px; }
+    .hero h1 { font-size: 1.9rem; font-weight: 900; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .game-card {
+      text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .game-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); }
+    .game-card.soon { opacity: 0.6; pointer-events: none; }
+    .tag {
+      align-self: flex-start; font-size: 0.72rem; font-weight: 800;
+      padding: 3px 9px; border-radius: 99px; border: 2px solid var(--border);
+    }
+    .tag.live { background: var(--primary); color: var(--primary-ink); }
+    .tag.next { background: var(--secondary); color: var(--text); }
+    .game-card h2 { font-size: 1.15rem; font-weight: 800; }
+    .game-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">🏏 BackbenchPlays<span>.in</span></a>
+    <div class="topbar-right">
+      <button id="btn-theme-toggle" class="theme-toggle" type="button">🟩 Chalk</button>
+      <span class="badge">Arcade Hub</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Indian Classroom Arcade</h1>
+      <p class="sub">Solo, Local 2P, or Online 4-Letter Room Codes — zero downloads.</p>
+    </section>
+
+    <div class="grid">
+      <a href="/games/cricket/" class="card game-card">
+        <span class="tag live">PLAYABLE</span>
+        <h2>🏏 Hand & Book Cricket</h2>
+        <p>1–6 finger duels or textbook page flips. Play vs Bot, Local, or Online.</p>
+      </a>
+
+      <div class="card game-card soon">
+        <span class="tag next">COMING NEXT</span>
+        <h2>🔫 007 / Cowboy</h2>
+        <p>Simultaneous Load, Shield, or Shoot standoff.</p>
+      </div>
+
+      <div class="card game-card soon">
+        <span class="tag next">COMING SOON</span>
+        <h2>⬜ Dots & Boxes</h2>
+        <p>Classic notebook grid territory battle.</p>
+      </div>
+
+      <div class="card game-card soon">
+        <span class="tag next">COMING SOON</span>
+        <h2>🖊️ Pen Fight</h2>
+        <p>Desk flick physics duel to knock your opponent off.</p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/shared/theme.js"></script>
+</body>
+</html>
