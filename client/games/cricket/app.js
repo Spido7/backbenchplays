@@ -1,5 +1,6 @@
 import { CricketEngine } from "../../shared/CricketEngine.js";
 import { getHandSVG } from "./handAssets.js";
+import { showRulesModal, isRulesModalOpen } from "../../shared/rulesModal.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -24,16 +25,34 @@ document.querySelectorAll(".pill").forEach((btn) => {
 });
 
 // --- Mode Launchers ---
-$("btn-bot").addEventListener("click", () => startOffline("bot"));
-$("btn-local").addEventListener("click", () => startOffline("local"));
+$("btn-bot").addEventListener("click", () => {
+  promptRulesThenStart("bot", () => startOffline("bot"));
+});
+$("btn-local").addEventListener("click", () => {
+  promptRulesThenStart("local", () => startOffline("local"));
+});
 $("btn-create-room").addEventListener("click", () => {
   const code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
-  connectOnline(code);
+  promptRulesThenStart("online", () => connectOnline(code));
 });
 $("btn-join-room").addEventListener("click", () => {
   const code = $("input-room-code").value.trim().toUpperCase();
-  if (code.length !== 4) return alert("Enter a valid 4-letter room code.");
-  connectOnline(code);
+  const err = $("lobby-error");
+  if (code.length !== 4) {
+    err.textContent = "Enter a 4-letter room code.";
+    return;
+  }
+  err.textContent = "";
+  promptRulesThenStart("online", () => connectOnline(code));
+});
+$("btn-rules")?.addEventListener("click", () => {
+  const variant = currentState?.variant || selectedVariant;
+  const cfg = getCricketRulesConfig(variant, playMode || "bot");
+  showRulesModal({
+    ...cfg,
+    confirmLabel: "Back to Match",
+    showCancel: false
+  });
 });
 $("btn-exit").addEventListener("click", exitToMenu);
 
@@ -64,7 +83,14 @@ function connectOnline(roomCode) {
   ws = new WebSocket(`${proto}://${location.host}/ws/cricket/${roomCode}`);
 
   ws.onopen = () => {
-    $("room-badge").textContent = `Room: ${roomCode} (Share this code!)`;
+    const badge = $("room-badge");
+    badge.textContent = `ROOM: ${roomCode} (Copy)`;
+    badge.classList.add("copyable");
+    badge.onclick = () => {
+      navigator.clipboard?.writeText(roomCode);
+      badge.textContent = `COPIED: ${roomCode}`;
+      setTimeout(() => { badge.textContent = `ROOM: ${roomCode} (Copy)`; }, 1500);
+    };
     showGameScreen();
   };
 
@@ -156,6 +182,7 @@ function maybeBotBookTurn() {
 
 // Keyboard shortcuts for fast Local 2P Hand Cricket (P1: 1-6, P2: U,I,O,J,K,L)
 window.addEventListener("keydown", (e) => {
+  if (isRulesModalOpen()) return;
   if (playMode !== "local" || !currentState || currentState.variant !== "hand") return;
   if (e.key >= "1" && e.key <= "6") handleHandInput(Number(e.key), 0);
   const p2Map = { u: 1, i: 2, o: 3, j: 4, k: 5, l: 6 };
@@ -170,13 +197,13 @@ function render(state, connected = 2) {
 
   $("p0-score").textContent = `${p0.score}/${p0.wickets}`;
   $("p1-score").textContent = `${p1.score}/${p1.wickets}`;
-  $("p0-role").textContent = state.phase === "PLAYING" ? (state.batter === 0 ? "🏏" : "⚾") : "";
-  $("p1-role").textContent = state.phase === "PLAYING" ? (state.batter === 1 ? "🏏" : "⚾") : "";
+  $("p0-role").textContent = state.phase === "PLAYING" ? (state.batter === 0 ? "BAT" : "BOWL") : "";
+  $("p1-role").textContent = state.phase === "PLAYING" ? (state.batter === 1 ? "BAT" : "BOWL") : "";
   $("p0-box").classList.toggle("batting", state.phase === "PLAYING" && state.batter === 0);
   $("p1-box").classList.toggle("batting", state.phase === "PLAYING" && state.batter === 1);
 
-  $("p0-ready").textContent = p0.ready ? "✔ Locked in" : "";
-  $("p1-ready").textContent = p1.ready ? "✔ Locked in" : "";
+  $("p0-ready").textContent = p0.ready ? "LOCKED" : "";
+  $("p1-ready").textContent = p1.ready ? "LOCKED" : "";
 
   $("innings-label").textContent = state.innings === 1 ? "1st Innings" : "2nd Innings";
   $("target-label").textContent = state.target ? `Target: ${state.target}` : "Set a target";
@@ -198,9 +225,9 @@ function render(state, connected = 2) {
     $("turn-hint").textContent =
       playMode === "local"
         ? `Local Turn: P1 keys (1–6) | P2 keys (U,I,O,J,K,L) — or tap for Player ${localTurnP + 1}`
-        : `You are ${myPlayerIndex === state.batter ? "BATTING 🏏" : "BOWLING ⚾"} — pick 1 to 6`;
+        : `You are ${myPlayerIndex === state.batter ? "BATTING" : "BOWLING"} — pick 1 to 6`;
   } else if (state.variant === "book") {
-    $("book-page-display").textContent = state.lastEvent.pageNumber ? `📖 Page ${state.lastEvent.pageNumber}` : "📖 Ready to Flip";
+    $("book-page-display").textContent = state.lastEvent.pageNumber ? `Page ${state.lastEvent.pageNumber}` : "Ready to Flip";
     const isMyBat = playMode === "local" || (playMode === "bot" && state.batter === 0) || (playMode === "online" && myPlayerIndex === state.batter);
     $("btn-flip-page").disabled = !isMyBat;
     $("btn-flip-page").textContent = isMyBat ? "Flip Book Page" : "Opponent is flipping...";
@@ -273,13 +300,11 @@ function showWinBanner(state) {
   const banner = $("win-banner");
   const [p0, p1] = state.players;
 
-  let trophy = "🏆";
   let kicker = "VICTORY";
   let title = "";
-  let theme = ""; // "" (win), "tie", or "loss"
+  let theme = "win"; // "win", "tie", or "loss"
 
   if (state.winner === "TIE") {
-    trophy = "🤝";
     kicker = "DEADLOCK";
     title = "Match Tied!";
     theme = "tie";
@@ -294,7 +319,6 @@ function showWinBanner(state) {
     } else if (isMyWin) {
       title = "You Win!";
     } else {
-      trophy = "💔";
       kicker = "DEFEAT";
       title = `${winnerObj.name} Wins!`;
       theme = "loss";
@@ -302,7 +326,6 @@ function showWinBanner(state) {
   }
 
   banner.className = `win-banner ${theme}`.trim();
-  $("win-trophy").textContent = trophy;
   $("win-kicker").textContent = kicker;
   $("win-title").textContent = title;
   $("win-sub").textContent = `${p0.name}: ${p0.score}/${p0.wickets}  •  ${p1.name}: ${p1.score}/${p1.wickets}`;
@@ -355,8 +378,8 @@ function updateRoleSplash(state, connected) {
     title = `${batterPlayer.name.toUpperCase()} IS BATTING`;
     sub =
       state.variant === "hand"
-        ? `⚾ ${bowlerPlayer.name} is Bowling`
-        : `📖 Flip the page to score runs!`;
+        ? `${bowlerPlayer.name} is Bowling`
+        : `Flip the page to score runs!`;
   } else {
     isBattingView = myPlayerIndex === state.batter;
     title = isBattingView ? "YOU ARE BATTING" : "YOU ARE BOWLING";
@@ -374,7 +397,7 @@ function updateRoleSplash(state, connected) {
   const card = $("role-splash-card");
   card.classList.toggle("batting", isBattingView);
   card.classList.toggle("bowling", !isBattingView);
-  $("role-icon").textContent = isBattingView ? "🏏" : "⚾";
+  $("role-icon").textContent = isBattingView ? "BATTING" : "BOWLING";
   $("role-title").textContent = title;
   $("role-sub").textContent = sub;
 
@@ -386,5 +409,48 @@ function updateRoleSplash(state, connected) {
 function hideRoleSplash() {
   clearTimeout(roleSplashTimeout);
   $("role-splash")?.classList.add("hidden");
+}
+
+function getCricketRulesConfig(variant, mode) {
+  if (variant === "book") {
+    return {
+      tag: "BOOK CRICKET",
+      title: "Before You Flip",
+      rules: [
+        "Player 1 wins the toss and chooses to Bat or Bowl first.",
+        "Tap Flip Page to open a random even-numbered page (2–300).",
+        "Last digit decides the ball: 2, 4, or 6 adds runs. 8 is a dot ball. 0 is OUT.",
+        "After 1st innings ends, the opponent chases Target = Score + 1."
+      ],
+      controlsText:
+        mode === "online"
+          ? "Only the active batter flips the page; your friend sees every flip live."
+          : "Tap Flip Page (or press Enter) on your turn."
+    };
+  }
+
+  return {
+    tag: "HAND CRICKET",
+    title: "Before First Ball",
+    rules: [
+      "Player 1 chooses to Bat or Bowl first.",
+      "Both players pick a number from 1 to 6 at the same time.",
+      "Same number = OUT. Different numbers = the batter scores their pick.",
+      "Chase the 1st innings score + 1 to win the match."
+    ],
+    controlsText:
+      mode === "local"
+        ? "Player 1 uses keys 1–6. Player 2 uses U, I, O, J, K, L (or alternate taps)."
+        : "Tap 1–6 on screen to lock in your pick."
+  };
+}
+
+function promptRulesThenStart(mode, launchFn) {
+  const cfg = getCricketRulesConfig(selectedVariant, mode);
+  showRulesModal({
+    ...cfg,
+    confirmLabel: mode === "online" ? "Enter Room" : "Start Match",
+    onStart: launchFn
+  });
 }
 

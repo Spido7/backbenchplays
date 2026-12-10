@@ -3,32 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Play Hand Cricket & Book Cricket Online Multiplayer | BackbenchPlays</title>
-  <meta name="description" content="Play classic Indian Hand Cricket (Odd-Eve) and Book Cricket online with friends using a 4-letter room code, locally on one device, or solo vs AI bot. Free on BackbenchPlays." />
+  <title>Play Hand Cricket &amp; Book Cricket Online (2 Player &amp; Bot) | BackbenchPlays.in</title>
+  <meta name="description" content="Play Indian Hand Cricket (Odd-Eve) and Book Cricket online with a 4-letter room code, locally on one device, or solo vs Bot. Free browser multiplayer." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://backbenchplays.in/games/cricket/" />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#18181b" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BackbenchPlays.in" />
+  <meta property="og:title" content="Play Hand Cricket &amp; Book Cricket Online — BackbenchPlays.in" />
+  <meta property="og:description" content="Challenge a friend with a 4-letter room code or play solo vs Bot. Classic Indian Hand Cricket and Book Cricket." />
+  <meta property="og:url" content="https://backbenchplays.in/games/cricket/" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Play Hand Cricket &amp; Book Cricket Online" />
+  <meta name="twitter:description" content="Challenge a friend with a 4-letter room code or play solo vs Bot on BackbenchPlays.in." />
+
   <link rel="stylesheet" href="/shared/theme.css" />
   <link rel="stylesheet" href="./style.css" />
 
-  <!-- FAQ Structured Data for Google Search Rich Snippets -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
+    "@graph": [
       {
-        "@type": "Question",
-        "name": "How do you play Hand Cricket online with a friend?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Select Online Room, click Create Room to generate a 4-letter code, and share it with your friend. Both players pick a number from 1 to 6 simultaneously—if the numbers match, the batter is OUT; otherwise the batter scores runs."
-        }
+        "@type": "VideoGame",
+        "name": "Hand Cricket & Book Cricket",
+        "url": "https://backbenchplays.in/games/cricket/",
+        "genre": ["Casual", "Sports", "Multiplayer"],
+        "gamePlatform": "Web Browser",
+        "playMode": ["SinglePlayer", "MultiPlayer"],
+        "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2 },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
       },
       {
-        "@type": "Question",
-        "name": "What are the rules of Book Cricket?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "In Book Cricket, you flip to a random even-numbered page and look at the last digit: 2, 4, or 6 adds runs, 8 is a dot ball (0 runs), and 0 means OUT."
-        }
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://backbenchplays.in/" },
+          { "@type": "ListItem", "position": 2, "name": "Hand & Book Cricket", "item": "https://backbenchplays.in/games/cricket/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do you play Hand Cricket online with a friend?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click Create Room to generate a 4-letter code and share it with your friend. Both players pick a number from 1 to 6 at the same time—matching numbers means OUT; otherwise the batter scores runs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the rules of Book Cricket?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Flip to a random even-numbered page and check the last digit: 2, 4, or 6 scores runs, 8 is a dot ball (0 runs), and 0 is OUT."
+            }
+          }
+        ]
       }
     ]
   }
@@ -36,51 +75,55 @@
 </head>
 <body>
   <header class="topbar">
-    <a href="/" class="brand">🏏 BackbenchPlays<span>.in</span></a>
+    <a href="/" class="brand">BackbenchPlays<span>.in</span></a>
     <div class="topbar-right">
-      <button id="btn-theme-toggle" class="theme-toggle" type="button">🟩 Chalk</button>
-      <a href="/" class="badge" style="text-decoration:none;">All Games</a>
+      <button id="btn-theme-toggle" class="theme-toggle" type="button">Chalk</button>
+      <a href="/" class="badge">All Games</a>
     </div>
   </header>
 
   <main class="container">
-    <!-- MENU / LOBBY VIEW -->
+    <!-- LOBBY -->
     <section id="menu-screen" class="card">
-      <h1>Hand Cricket & Book Cricket</h1>
-      <p class="subtitle">Classic Indian classroom cricket — play solo, pass-and-play, or online with friends.</p>
+      <h1>Hand &amp; Book Cricket</h1>
+      <p class="subtitle">Play solo against the bot, share one keyboard, or invite a friend with a 4-letter room code.</p>
 
       <div class="toggle-row">
-        <label>Game Mode:</label>
-        <button class="pill active" data-variant="hand">✋ Hand Cricket</button>
-        <button class="pill" data-variant="book">📖 Book Cricket</button>
+        <label>Format</label>
+        <button class="pill active" data-variant="hand" type="button">Hand Cricket</button>
+        <button class="pill" data-variant="book" type="button">Book Cricket</button>
       </div>
 
       <div class="mode-grid">
-        <button id="btn-bot" class="btn primary">🤖 Play vs Bot (Solo)</button>
-        <button id="btn-local" class="btn secondary">⌨️ Local 2-Player (Same Device)</button>
+        <button id="btn-bot" class="btn primary" type="button">Solo vs Bot</button>
+        <button id="btn-local" class="btn secondary" type="button">Local 2-Player</button>
       </div>
 
-      <div class="divider"><span>OR PLAY ONLINE</span></div>
+      <div class="divider"><span>Online Room</span></div>
 
       <div class="online-box">
-        <button id="btn-create-room" class="btn accent">Create 4-Letter Room</button>
+        <button id="btn-create-room" class="btn accent" type="button">Create 4-Letter Room</button>
         <div class="join-row">
-          <input id="input-room-code" type="text" maxlength="4" placeholder="CODE (e.g. ABCD)" />
-          <button id="btn-join-room" class="btn secondary">Join</button>
+          <input id="input-room-code" type="text" maxlength="4" placeholder="ROOM CODE" autocomplete="off" />
+          <button id="btn-join-room" class="btn secondary" type="button">Join</button>
         </div>
+        <div id="lobby-error" class="inline-error" role="alert"></div>
       </div>
     </section>
 
-    <!-- ACTIVE GAME VIEW -->
+    <!-- ACTIVE MATCH -->
     <section id="game-screen" class="card hidden">
       <div class="game-header">
-        <span id="room-badge" class="room-tag">Mode: Solo</span>
-        <button id="btn-exit" class="btn-small">← Menu</button>
+        <span id="room-badge" class="room-tag">Solo vs Bot</span>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-rules" class="btn-small" type="button">Rules</button>
+          <button id="btn-exit" class="btn-small" type="button">&larr; Menu</button>
+        </div>
       </div>
 
       <div class="scoreboard">
         <div class="score-box" id="p0-box">
-          <div class="p-label">Player 1 <span id="p0-role"></span></div>
+          <div class="p-label">Player 1 <span id="p0-role" class="role-tag"></span></div>
           <div class="p-score" id="p0-score">0/0</div>
           <div class="p-ready" id="p0-ready"></div>
         </div>
@@ -89,111 +132,119 @@
           <div id="target-label">Set a target</div>
         </div>
         <div class="score-box" id="p1-box">
-          <div class="p-label">Player 2 <span id="p1-role"></span></div>
+          <div class="p-label">Player 2 <span id="p1-role" class="role-tag"></span></div>
           <div class="p-score" id="p1-score">0/0</div>
           <div class="p-ready" id="p1-ready"></div>
         </div>
       </div>
 
-      <!-- Full-Screen Batting / Bowling Action Banner -->
+      <!-- Innings / Role Splash -->
       <div id="role-splash" class="role-splash hidden" role="status" aria-live="polite">
         <div id="role-splash-card" class="role-splash-card">
-          <div id="role-icon" class="role-icon">🏏</div>
+          <div id="role-icon" class="role-kicker">INNINGS</div>
           <div id="role-title" class="role-title">YOU ARE BATTING</div>
-          <div id="role-sub" class="role-sub">Score runs (1–6) — avoid matching the bowler!</div>
+          <div id="role-sub" class="role-sub">Pick 1 to 6 — avoid matching the bowler.</div>
         </div>
       </div>
 
-      <!-- Visual Hand Showdown Arena (Hand Cricket only) -->
+      <!-- Hand Cricket Showdown -->
       <div id="hand-arena" class="hand-arena">
         <div class="hand-slot" id="hand-p0-slot">
           <div id="hand-p0" class="hand-wrap"></div>
-          <span id="hand-p0-num" class="hand-num">—</span>
+          <span id="hand-p0-num" class="hand-num">Ready</span>
         </div>
         <div class="clash-badge">VS</div>
         <div class="hand-slot" id="hand-p1-slot">
           <div id="hand-p1" class="hand-wrap mirrored"></div>
-          <span id="hand-p1-num" class="hand-num">—</span>
+          <span id="hand-p1-num" class="hand-num">Ready</span>
         </div>
       </div>
 
-      <div id="event-banner" class="event-banner">Choose Bat or Bowl!</div>
+      <div id="event-banner" class="event-banner">Choose Bat or Bowl to start.</div>
 
-      <!-- Toss Controls -->
+      <!-- Toss -->
       <div id="toss-controls" class="controls hidden">
-        <button class="btn primary" data-toss="BAT">🏏 Bat First</button>
-        <button class="btn secondary" data-toss="BOWL">⚾ Bowl First</button>
+        <div class="mode-grid" style="width:100%; max-width:340px;">
+          <button class="btn primary" data-toss="BAT" type="button">Bat First</button>
+          <button class="btn secondary" data-toss="BOWL" type="button">Bowl First</button>
+        </div>
       </div>
 
-      <!-- Hand Cricket Number Pad (1-6) -->
+      <!-- Hand Cricket Keypad -->
       <div id="hand-controls" class="controls hidden">
         <p id="turn-hint" class="hint"></p>
         <div class="num-grid">
-          <button class="num-btn" data-num="1">1</button>
-          <button class="num-btn" data-num="2">2</button>
-          <button class="num-btn" data-num="3">3</button>
-          <button class="num-btn" data-num="4">4</button>
-          <button class="num-btn" data-num="5">5</button>
-          <button class="num-btn" data-num="6">6</button>
+          <button class="num-btn" data-num="1" type="button">1</button>
+          <button class="num-btn" data-num="2" type="button">2</button>
+          <button class="num-btn" data-num="3" type="button">3</button>
+          <button class="num-btn" data-num="4" type="button">4</button>
+          <button class="num-btn" data-num="5" type="button">5</button>
+          <button class="num-btn" data-num="6" type="button">6</button>
         </div>
       </div>
 
-      <!-- Book Cricket Flip Button -->
+      <!-- Book Cricket Flip -->
       <div id="book-controls" class="controls hidden">
-        <div id="book-page-display" class="book-page">📖 Page —</div>
-        <button id="btn-flip-page" class="btn accent big-btn">Flip Book Page</button>
+        <div id="book-page-display" class="book-page">Page —</div>
+        <button id="btn-flip-page" class="btn accent big-btn" type="button">Flip Page</button>
       </div>
 
-      <!-- Rematch Controls -->
+      <!-- Rematch -->
       <div id="gameover-controls" class="controls hidden">
-        <button id="btn-rematch" class="btn primary">🔄 Play Again</button>
+        <button id="btn-rematch" class="btn primary" type="button">Play Again</button>
       </div>
     </section>
 
-    <!-- ADSENSE SAFE CONTAINER (Outside interactive game area) -->
-    <aside class="ad-slot" aria-label="Advertisement">
-      <span>Ad Space (Paste Google AdSense unit here after approval)</span>
-    </aside>
+    <!-- Mount Google AdSense unit inside this container once approved -->
+    <aside class="ad-slot" aria-label="Advertisement"></aside>
 
-    <!-- CRAWLABLE SEO CONTENT FOR GOOGLE SEARCH & ADSENSE APPROVAL -->
+    <!-- Rules & SEO -->
     <article class="card seo-content">
-      <h2>How to Play Hand Cricket & Book Cricket Online</h2>
+      <h2>Rules: Hand Cricket &amp; Book Cricket</h2>
       <p>
-        Before smartphones took over school breaks, <strong>Hand Cricket</strong> (also called <em>Odd-Eve Cricket</em>) and <strong>Book Cricket</strong> were the ultimate backbench classroom games across India. Now you can relive the exact same thrill directly in your browser on <strong>BackbenchPlays.in</strong> with zero downloads.
+        Two staples of Indian school breaks, built for quick matches in the browser. Pick a format above to play solo, share a keyboard, or open a private 4-letter room.
       </p>
 
-      <h3>Hand Cricket Rules</h3>
+      <h3>Hand Cricket (Odd-Eve)</h3>
       <ul>
-        <li><strong>Toss:</strong> Player 1 chooses whether to bat or bowl first.</li>
-        <li><strong>Simultaneous Picks:</strong> Both players secretly choose a number between <strong>1 and 6</strong> (on keyboard, Player 1 can press <code>1–6</code> and Player 2 can press <code>U, I, O, J, K, L</code> in Local Mode).</li>
-        <li><strong>Runs vs. Out:</strong> If both players pick the <strong>same number</strong>, the batter is <strong>OUT</strong>! If the numbers differ, the batter's number is added to their score.</li>
+        <li><strong>Toss:</strong> Player 1 decides whether to bat or bowl first.</li>
+        <li><strong>Simultaneous picks:</strong> Both players choose a number from <strong>1 to 6</strong>. On one keyboard, Player 1 uses <code>1–6</code> and Player 2 uses <code>U I O J K L</code>.</li>
+        <li><strong>Scoring &amp; outs:</strong> Same number means the batter is <strong>OUT</strong>. Different numbers add the batter's pick to their score.</li>
       </ul>
 
-      <h3>Book Cricket Rules</h3>
+      <h3>Book Cricket</h3>
       <ul>
-        <li>The batter flips open a random even-numbered textbook page (2 to 300).</li>
-        <li>Look at the <strong>last digit</strong> of the page number: <strong>2, 4, or 6</strong> scores runs, <strong>8</strong> is a dot ball (0 runs), and <strong>0</strong> means <strong>OUT</strong>!</li>
+        <li>Each tap flips to a random even-numbered page between 2 and 300.</li>
+        <li>The last digit decides the ball: <strong>2, 4, or 6</strong> adds runs, <strong>8</strong> is a dot ball, and <strong>0</strong> is <strong>OUT</strong>.</li>
       </ul>
     </article>
   </main>
 
-  <!-- Animated Victory Overlay -->
+  <!-- Victory Modal -->
   <div id="win-overlay" class="win-overlay hidden" role="dialog" aria-live="assertive">
     <div id="confetti-layer" class="confetti-layer"></div>
     <div id="win-banner" class="win-banner">
-      <div id="win-trophy" class="win-trophy">🏆</div>
-      <div id="win-kicker" class="win-kicker">MATCH COMPLETE</div>
-      <h2 id="win-title" class="win-title">Player 1 Wins!</h2>
-      <p id="win-sub" class="win-sub">Final Score: 18/0 vs 14/1</p>
+      <div id="win-kicker" class="win-kicker">MATCH OVER</div>
+      <div id="win-trophy" class="hidden"></div>
+      <h2 id="win-title" class="win-title">Player 1 Wins</h2>
+      <p id="win-sub" class="win-sub">18/0 vs 14/1</p>
       <div class="win-actions">
-        <button id="btn-overlay-rematch" class="btn primary">🔄 Play Again</button>
-        <button id="btn-overlay-close" class="btn secondary">View Board</button>
+        <button id="btn-overlay-rematch" class="btn primary" type="button">Play Again</button>
+        <button id="btn-overlay-close" class="btn secondary" type="button">View Board</button>
       </div>
     </div>
   </div>
 
+  <footer class="site-footer">
+    <span>&copy; 2026 BackbenchPlays.in</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/">Games</a>
+      <a href="/about/">About</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </footer>
   <script type="module" src="/shared/theme.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
-

@@ -1,0 +1,17 @@
+{
+  "name": "BackbenchPlays.in",
+  "short_name": "BackbenchPlays",
+  "description": "Classic Indian schoolyard multiplayer games in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf6ee",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+

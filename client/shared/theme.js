@@ -4,7 +4,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   const btn = document.getElementById("btn-theme-toggle");
   if (btn) {
-    btn.textContent = theme === "chalkboard" ? "📓 Paper" : "🟩 Chalk";
+    btn.textContent = theme === "chalkboard" ? "Paper" : "Chalk";
   }
 }
 
@@ -16,4 +16,3 @@ document.getElementById("btn-theme-toggle")?.addEventListener("click", () => {
   localStorage.setItem(THEME_KEY, next);
   applyTheme(next);
 });
-
