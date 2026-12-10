@@ -457,6 +457,9 @@ export class CricketRoom extends DurableObject {
       const wickets = msg.wickets === 3 ? 3 : 1;
       this.engine.reset(variant, wickets);
       this.reported = false;
+      if (this.matchType === "ranked") {
+        this.matchType = "unranked";
+      }
       // Preserve connected player names across rematches
       for (const s of this.ctx.getWebSockets()) {
         const meta = s.deserializeAttachment();

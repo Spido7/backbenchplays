@@ -46,13 +46,17 @@ export function getProfile() {
     }
   } catch {}
   const fresh = { playerId: makeId(), name: "Backbencher", trophies: 0, avatar: 0 };
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(fresh));
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(fresh));
+  } catch {}
   return fresh;
 }
 
 export function saveProfile(partial) {
   const next = { ...getProfile(), ...partial };
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+  } catch {}
   return next;
 }
 
