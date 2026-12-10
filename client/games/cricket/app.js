@@ -154,6 +154,9 @@ function handleHandInput(num, forcedPlayerIndex = null) {
   if (!currentState || currentState.phase !== "PLAYING" || currentState.variant !== "hand") return;
 
   if (playMode === "online") {
+    // Optimistic local feedback for zero perceived input lag
+    $(`p${myPlayerIndex}-ready`).textContent = "LOCKED";
+    $(`hand-p${myPlayerIndex}`).classList.add("ready-bounce");
     ws.send(JSON.stringify({ type: "MOVE", value: num }));
   } else if (playMode === "bot") {
     engine.submitMove(0, num);

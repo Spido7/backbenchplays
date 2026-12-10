@@ -46,7 +46,7 @@ export class CricketRoom extends DurableObject {
     const playerIndex = takenSlots.has(0) ? 1 : 0;
 
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ playerIndex });
+    server.serializeAttachment({ playerIndex, msgCount: 0, windowStart: Date.now() });
 
     server.send(
       JSON.stringify({
@@ -62,7 +62,26 @@ export class CricketRoom extends DurableObject {
   }
 
   async webSocketMessage(ws, raw) {
-    const { playerIndex } = ws.deserializeAttachment();
+    if (typeof raw !== "string" || raw.length > 512) {
+      ws.close(1009, "Payload too large");
+      return;
+    }
+
+    const att = ws.deserializeAttachment() || { playerIndex: 0, msgCount: 0, windowStart: Date.now() };
+    const now = Date.now();
+    if (now - att.windowStart > 2000) {
+      att.msgCount = 1;
+      att.windowStart = now;
+    } else {
+      att.msgCount += 1;
+      if (att.msgCount > 12) {
+        ws.close(1008, "Rate limit exceeded");
+        return;
+      }
+    }
+    ws.serializeAttachment(att);
+
+    const { playerIndex } = att;
     let msg;
     try {
       msg = JSON.parse(raw);
